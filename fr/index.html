@@ -67,13 +67,13 @@
           <span class="section-label">Envoyer un signalement</span>
           <h2>Déclarez le problème observé</h2>
           <p>
-            Le formulaire est connecté à Supabase PostgreSQL pour enregistrer chaque signalement immédiatement avec un numéro de suivi.
+            Chaque signalement est enregistré immédiatement avec un numéro de suivi.
           </p>
           <div class="info-list">
             <div>Choisir le type de problème</div>
             <div>Indiquer la zone ou la commune</div>
             <div>Ajouter une description claire</div>
-            <div>Enregistrement immédiat dans la base de données</div>
+            <div>Enregistrement immédiat du signalement</div>
           </div>
         </div>
 
@@ -446,7 +446,7 @@
 
       if (error) {
         console.error('Supabase insert error:', error);
-        showMessage("Erreur lors de l'envoi du signalement. Vérifiez les règles RLS dans Supabase.", 'error');
+        showMessage("Erreur lors de l'envoi du signalement. Veuillez réessayer dans un instant.", 'error');
         return;
       }
 
