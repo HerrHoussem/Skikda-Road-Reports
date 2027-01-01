@@ -207,6 +207,12 @@ new URLSearchParams(window.location.search);
 const reportId =
 params.get("reportId");
 
+function escapeHTML(value) {
+    return String(value ?? '').replace(/[&<>"']/g, (char) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    })[char]);
+}
+
 async function loadReport(){
 
     if(!reportId){
@@ -262,22 +268,22 @@ async function loadReport(){
 
         <div class="info-row">
             <strong>رقم البلاغ:</strong>
-            ${data.report_id}
+            ${escapeHTML(data.report_id)}
         </div>
 
         <div class="info-row">
             <strong>نوع المشكلة:</strong>
-            ${data.issue_type}
+            ${escapeHTML(data.issue_type)}
         </div>
 
         <div class="info-row">
             <strong>الموقع:</strong>
-            ${data.location}
+            ${escapeHTML(data.location)}
         </div>
 
         <div class="info-row">
             <strong>الوصف:</strong>
-            ${data.description}
+            ${escapeHTML(data.description)}
         </div>
 
         <div class="info-row">

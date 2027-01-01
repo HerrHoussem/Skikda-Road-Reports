@@ -150,6 +150,27 @@
 
   <footer class="footer"><p style="text-align:center; margin:0;">© 2026 منصة بلاغات الطريق - سكيكدة. جميع الحقوق محفوظة.</p></footer>
 
+  <div id="chatWidget" class="chat-widget" dir="rtl">
+    <button id="chatToggle" class="chat-toggle" type="button" aria-label="فتح المساعد" aria-controls="chatPanel" aria-expanded="false"><span aria-hidden="true">💬</span></button>
+    <section id="chatPanel" class="chat-panel" aria-label="مساعد بلاغات الطريق" hidden>
+      <div class="chat-header">
+        <div class="chat-header-info"><span class="chat-avatar" aria-hidden="true">🤖</span><div><strong>مساعد سكيكدة</strong><span class="chat-status">يساعدك في إرسال البلاغات ومتابعتها</span></div></div>
+        <button id="chatClose" class="chat-close" type="button" aria-label="إغلاق المحادثة">✕</button>
+      </div>
+      <div id="chatMessages" class="chat-messages" role="log" aria-live="polite" aria-relevant="additions">
+        <div class="chat-msg chat-msg-bot">مرحبًا 👋 أساعدك في اختيار نوع البلاغ، إضافة الموقع والتفاصيل، أو متابعة بلاغك. كيف أستطيع مساعدتك؟</div>
+      </div>
+      <div class="chat-quick-actions" aria-label="أسئلة سريعة">
+        <button type="button" data-chat-prompt="ماذا أكتب في البلاغ؟">تجهيز بلاغ</button>
+        <button type="button" data-chat-prompt="كيف أتابع بلاغي؟">متابعة بلاغ</button>
+      </div>
+      <form id="chatForm" class="chat-input-row">
+        <input type="text" id="chatInput" placeholder="اكتب سؤالك هنا..." autocomplete="off" aria-label="رسالتك للمساعد" />
+        <button type="submit" id="chatSend" aria-label="إرسال الرسالة">➤</button>
+      </form>
+    </section>
+  </div>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     const SUPABASE_URL = 'https://xhgjmqyjbtnbdxvronhs.supabase.co';
@@ -205,6 +226,12 @@
       reportsMap.addControl(new maptilersdk.NavigationControl(), 'top-left');
     }
 
+    function escapeHTML(value) {
+      return String(value ?? '').replace(/[&<>"']/g, (char) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[char]);
+    }
+
     async function loadReportsOnMap() {
       if (!reportsMap) return;
       const { data, error } = await supabaseClient
@@ -221,14 +248,16 @@
         if (Number.isNaN(lat) || Number.isNaN(lng)) return;
 
         const color = report.status === 'resolved' ? '#2fe2c9' : '#f5a94e';
-        const photoHtml = report.photo_url
-          ? `<img src="${report.photo_url}" alt="صورة البلاغ" style="width:100%;max-width:200px;border-radius:8px;margin-top:6px;display:block;" />`
+        const safePhotoUrl = typeof report.photo_url === 'string' && /^https:\/\//i.test(report.photo_url)
+          ? escapeHTML(report.photo_url) : '';
+        const photoHtml = safePhotoUrl
+          ? `<img src="${safePhotoUrl}" alt="صورة البلاغ" style="width:100%;max-width:200px;border-radius:8px;margin-top:6px;display:block;" />`
           : '';
         const popupHtml = `
           <div style="font-family:Tajawal,Cairo,sans-serif; direction:rtl; text-align:right; min-width:160px;">
-            <strong>${report.issue_type || ''}</strong><br/>
-            <span>${report.location || ''}</span><br/>
-            <span style="opacity:.7;">رقم البلاغ: ${report.report_id || ''}</span>
+            <strong>${escapeHTML(report.issue_type)}</strong><br/>
+            <span>${escapeHTML(report.location)}</span><br/>
+            <span style="opacity:.7;">رقم البلاغ: ${escapeHTML(report.report_id)}</span>
             ${photoHtml}
           </div>`;
 
@@ -336,6 +365,78 @@
     initPickerMap();
     initReportsMap();
     reportsMap.on('load', loadReportsOnMap);
+
+    const chatToggle = document.getElementById('chatToggle');
+    const chatPanel = document.getElementById('chatPanel');
+    const chatClose = document.getElementById('chatClose');
+    const chatMessages = document.getElementById('chatMessages');
+    const chatForm = document.getElementById('chatForm');
+    const chatInput = document.getElementById('chatInput');
+    const chatSend = document.getElementById('chatSend');
+    let chatHistory = [];
+
+    function toggleChat(open) {
+      chatPanel.hidden = !open;
+      chatToggle.setAttribute('aria-expanded', String(open));
+      chatToggle.classList.toggle('is-open', open);
+      if (open) chatInput.focus(); else chatToggle.focus();
+    }
+    chatToggle.addEventListener('click', () => toggleChat(chatPanel.hidden));
+    chatClose.addEventListener('click', () => toggleChat(false));
+
+    function appendChatMessage(text, sender) {
+      const item = document.createElement('div');
+      item.className = `chat-msg chat-msg-${sender}`;
+      item.textContent = text;
+      chatMessages.appendChild(item);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+    function localChatReply(message) {
+      const text = message.toLocaleLowerCase('ar');
+      if (/متابع|تتبع|حالة|رقم البلاغ|skk-/.test(text)) return 'لمتابعة بلاغك، أدخل رقم التتبع (مثل SKK-123456) في خانة البحث أعلى الصفحة ثم اضغط «بحث».';
+      if (/صور|صورة/.test(text)) return 'إرفاق الصورة اختياري. أضف صورة واضحة بحجم 5 ميغابايت أو أقل، وتجنب إظهار وجوه الأشخاص أو لوحات السيارات.';
+      if (/نوع|أختار|اختار|حفرة|تسرب|إنارة/.test(text)) return 'اختر «حفرة في الطريق» للطريق المتضرر، أو «تسرب مياه»، أو «إنارة عمومية معطلة». اختر «مشكلة أخرى» إذا لم تجد تصنيفًا مناسبًا.';
+      if (/موقع|خريطة|أين|وين|بلدية/.test(text)) return 'اكتب اسم البلدية أو الحي، ويمكنك النقر على الخريطة لتحديد موقع المشكلة بدقة.';
+      return 'لإرسال بلاغ: اختر نوع المشكلة، اكتب البلدية ووصفًا واضحًا، وحدد موقعها على الخريطة إن أمكن. بعد الإرسال سيظهر رقم تتبع البلاغ. اضغط «إرسال بلاغ» للبدء.';
+    }
+    async function sendChatMessage(event) {
+      event.preventDefault();
+      const message = chatInput.value.trim();
+      if (!message) return;
+      appendChatMessage(message, 'user');
+      chatInput.value = '';
+      chatInput.disabled = true;
+      chatSend.disabled = true;
+      const typing = document.createElement('div');
+      typing.className = 'chat-msg chat-msg-bot chat-msg-typing';
+      typing.setAttribute('aria-label', 'جارٍ التفكير');
+      typing.innerHTML = '<span></span><span></span><span></span>';
+      chatMessages.appendChild(typing);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+      try {
+        const { data, error } = await supabaseClient.functions.invoke('chat-assistant', { body: { message, history: chatHistory } });
+        typing.remove();
+        if (error || !data || data.error || typeof data.reply !== 'string') {
+          appendChatMessage(localChatReply(message), 'bot');
+        } else {
+          appendChatMessage(data.reply, 'bot');
+          chatHistory.push({ role: 'user', content: message }, { role: 'assistant', content: data.reply });
+          if (chatHistory.length > 12) chatHistory = chatHistory.slice(-12);
+        }
+      } catch (error) {
+        typing.remove();
+        appendChatMessage(localChatReply(message), 'bot');
+      } finally {
+        chatInput.disabled = false;
+        chatSend.disabled = false;
+        chatInput.focus();
+      }
+    }
+    chatForm.addEventListener('submit', sendChatMessage);
+    document.querySelectorAll('[data-chat-prompt]').forEach((button) => button.addEventListener('click', () => {
+      chatInput.value = button.dataset.chatPrompt;
+      chatForm.requestSubmit();
+    }));
 </script>
 </body>
 </html>
