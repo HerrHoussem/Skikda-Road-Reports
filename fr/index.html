@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>try{const savedTheme=localStorage.getItem('skikda-theme');document.documentElement.dataset.theme=savedTheme==='dark'?'dark':'light'}catch{document.documentElement.dataset.theme='light'}</script>
   <meta name="description" content="Plateforme numérique pour signaler les nids-de-poule, les fuites d'eau et les pannes d'éclairage public dans la wilaya de Skikda." />
   <title>Signalements Routiers - Skikda</title>
 
@@ -21,7 +22,7 @@
         <span>Signalements Routiers - Skikda</span>
       </a>
 
-      <nav class="navbar" aria-label="Menu principal">
+      <button type="button" class="mobile-menu-toggle" aria-controls="siteNav" aria-expanded="false" aria-label="Menu / القائمة">☰</button><nav class="navbar" id="siteNav" aria-label="Menu principal">
         <a href="#home">Accueil</a>
         <a href="#services">Types de signalements</a>
         <a href="#stats">Statistiques</a>
@@ -230,17 +231,17 @@
 
   <!-- AI Assistant Chat Widget -->
   <div id="chatWidget" class="chat-widget">
-    <button id="chatToggle" class="chat-toggle" type="button" aria-label="Ouvrir l'assistant" aria-controls="chatPanel" aria-expanded="false">
-      <span class="chat-toggle-icon">📍</span>
+    <button id="chatToggle" class="chat-toggle" type="button" aria-label="Ouvrir Rafiq de Skikda" aria-controls="chatPanel" aria-expanded="false">
+      <span class="chat-brand-mark" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M14 6h20a8 8 0 0 1 8 8v14a8 8 0 0 1-8 8H22l-11 8v-9a8 8 0 0 1-5-7V14a8 8 0 0 1 8-8Z"/><path d="M18 29c0-5 12-5 12-12 0-3-2-5-5-5s-5 2-5 5m5 7v1"/><circle cx="34" cy="14" r="2.5"/></svg></span><span class="chat-launch-copy"><strong>Rafiq de Skikda</strong><small>Une question ? Je vous guide</small></span><span class="chat-launch-arrow" aria-hidden="true">↗</span>
     </button>
 
     <div id="chatPanel" class="chat-panel" hidden>
       <div class="chat-header">
         <div class="chat-header-info">
-          <span class="chat-avatar">📍</span>
+          <span class="chat-avatar" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M14 6h20a8 8 0 0 1 8 8v14a8 8 0 0 1-8 8H22l-11 8v-9a8 8 0 0 1-5-7V14a8 8 0 0 1 8-8Z" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M18 29c0-5 12-5 12-12 0-3-2-5-5-5s-5 2-5 5m5 7v1" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="34" cy="14" r="2.5" fill="currentColor"/></svg></span>
           <div>
-            <strong>Assistant virtuel</strong>
-            <span class="chat-status">Aide pour les signalements et leur suivi</span>
+            <strong>Rafiq de Skikda</strong>
+            <span class="chat-status">Votre guide, en français et en darija</span>
           </div>
         </div>
         <button id="chatClose" class="chat-close" aria-label="Fermer la conversation">✕</button>
@@ -248,13 +249,13 @@
 
       <div id="chatMessages" class="chat-messages" role="log" aria-live="polite" aria-relevant="additions">
         <div class="chat-msg chat-msg-bot">
-          Bonjour 👋 Je suis l'assistant virtuel de la plateforme Signalements Routiers. Je peux vous aider à remplir le formulaire, choisir le type de problème, ou suivre un signalement existant. Comment puis-je vous aider ?
+          Bonjour 👋 Moi, c’est Rafiq. Je vous guide pour signaler un problème ou retrouver le suivi de votre signalement. Comment puis-je vous aider ?
         </div>
       </div>
 
       <div class="chat-quick-actions" aria-label="Questions rapides">
         <button type="button" data-chat-prompt="Que dois-je inclure dans mon signalement ?">Préparer un signalement</button>
-        <button type="button" data-chat-prompt="Comment suivre mon signalement ?">Suivre un signalement</button>
+        <button type="button" data-chat-prompt="Comment suivre mon signalement ?">Suivre un signalement</button><button type="button" data-chat-prompt="Choisissez une langue : العربية / Français / Darija">🌐 Langues</button>
       </div>
       <form id="chatForm" class="chat-input-row">
         <input type="text" id="chatInput" placeholder="Écrivez votre question..." autocomplete="off" />
@@ -501,7 +502,7 @@
     reportsMap.on('load', loadReportsOnMap);
 
     /* =====================================================
-       Assistant virtuel — parle avec la fonction Supabase
+       SKIKDI Assistant | المساعد السكيكدي — parle avec la fonction Supabase
        "chat-assistant" (même backend que la version arabe)
        ===================================================== */
     const chatToggle = document.getElementById('chatToggle');
@@ -621,6 +622,6 @@
       });
     });
   </script>
-<script src="../skikdi-visual.js"></script>
+<script src="../skikdi-enhancements.js"></script>
 </body>
 </html>
