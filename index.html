@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>try{const savedTheme=localStorage.getItem('skikda-theme');document.documentElement.dataset.theme=savedTheme==='dark'?'dark':'light'}catch{document.documentElement.dataset.theme='light'}</script>
   <meta name="description" content="منصة رقمية للإبلاغ عن الحفر، تسربات المياه، وأعطال الإنارة العمومية في ولاية سكيكدة." />
   <title>بلاغات الطريق - سكيكدة</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -19,7 +20,7 @@
         <span class="logo-icon">🚦</span>
         <span>بلاغات الطريق - سكيكدة</span>
       </a>
-      <nav class="navbar" aria-label="القائمة الرئيسية">
+      <button type="button" class="mobile-menu-toggle" aria-controls="siteNav" aria-expanded="false" aria-label="Menu / القائمة">☰</button><nav class="navbar" id="siteNav" aria-label="القائمة الرئيسية">
         <a href="#home">الرئيسية</a>
         <a href="#services">أنواع البلاغات</a>
         <a href="#stats">الإحصائيات</a>
@@ -151,18 +152,18 @@
   <footer class="footer"><p style="text-align:center; margin:0;">© 2026 منصة بلاغات الطريق - سكيكدة. جميع الحقوق محفوظة.</p></footer>
 
   <div id="chatWidget" class="chat-widget" dir="rtl">
-    <button id="chatToggle" class="chat-toggle" type="button" aria-label="فتح المساعد" aria-controls="chatPanel" aria-expanded="false"><span aria-hidden="true"><svg viewBox="0 0 48 48" width="30" height="30" fill="none" aria-hidden="true"><path d="M24 5C14 5 7 12 7 21c0 12 17 23 17 23s17-11 17-23C41 12 34 5 24 5Z" fill="currentColor" opacity=".23"/><path d="M13 22c0-7 5-12 11-12s11 5 11 12-5 12-11 12c-2 0-4-.4-6-1l-6 2 2-6c-.7-2-1-4-1-7Z" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round"/><path d="M19 22h10M19 27h6" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg></span></button>
+    <button id="chatToggle" class="chat-toggle" type="button" aria-label="فتح رفيق سكيكدة" aria-controls="chatPanel" aria-expanded="false"><span class="chat-brand-mark" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M14 6h20a8 8 0 0 1 8 8v14a8 8 0 0 1-8 8H22l-11 8v-9a8 8 0 0 1-5-7V14a8 8 0 0 1 8-8Z"/><path d="M18 29c0-5 12-5 12-12 0-3-2-5-5-5s-5 2-5 5m5 7v1"/><circle cx="34" cy="14" r="2.5"/></svg></span><span class="chat-launch-copy"><strong>رفيق سكيكدة</strong><small>اسألني، نعاونك</small></span><span class="chat-launch-arrow" aria-hidden="true">↗</span></button>
     <section id="chatPanel" class="chat-panel" aria-label="مساعد بلاغات الطريق" hidden>
       <div class="chat-header">
-        <div class="chat-header-info"><span class="chat-avatar" aria-hidden="true"><svg viewBox="0 0 48 48" width="30" height="30" fill="none" aria-hidden="true"><path d="M24 5C14 5 7 12 7 21c0 12 17 23 17 23s17-11 17-23C41 12 34 5 24 5Z" fill="currentColor" opacity=".23"/><path d="M13 22c0-7 5-12 11-12s11 5 11 12-5 12-11 12c-2 0-4-.4-6-1l-6 2 2-6c-.7-2-1-4-1-7Z" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round"/><path d="M19 22h10M19 27h6" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg></span><div><strong>مساعد سكيكدة</strong><span class="chat-status">يساعدك في إرسال البلاغات ومتابعتها</span></div></div>
+        <div class="chat-header-info"><span class="chat-avatar" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M14 6h20a8 8 0 0 1 8 8v14a8 8 0 0 1-8 8H22l-11 8v-9a8 8 0 0 1-5-7V14a8 8 0 0 1 8-8Z" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M18 29c0-5 12-5 12-12 0-3-2-5-5-5s-5 2-5 5m5 7v1" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="34" cy="14" r="2.5" fill="currentColor"/></svg></span><div><strong>رفيق سكيكدة</strong><span class="chat-status">دليل بلاغاتك، بالدارجة والعربية والفرنسية</span></div></div>
         <button id="chatClose" class="chat-close" type="button" aria-label="إغلاق المحادثة">✕</button>
       </div>
       <div id="chatMessages" class="chat-messages" role="log" aria-live="polite" aria-relevant="additions">
-        <div class="chat-msg chat-msg-bot">مرحبًا 👋 أساعدك في اختيار نوع البلاغ، إضافة الموقع والتفاصيل، أو متابعة بلاغك. كيف أستطيع مساعدتك؟</div>
+        <div class="chat-msg chat-msg-bot">سلام 👋 أنا رفيق، نعاونك توصل للمعلومة وتبعث بلاغك بسهولة. واش حاب تدير اليوم؟</div>
       </div>
       <div class="chat-quick-actions" aria-label="أسئلة سريعة">
         <button type="button" data-chat-prompt="ماذا أكتب في البلاغ؟">تجهيز بلاغ</button>
-        <button type="button" data-chat-prompt="كيف أتابع بلاغي؟">متابعة بلاغ</button>
+        <button type="button" data-chat-prompt="كيف أتابع بلاغي؟">متابعة بلاغ</button><button type="button" data-chat-prompt="اختار اللغة: الدارجة / العربية / Français">🌐 اللغات</button>
       </div>
       <form id="chatForm" class="chat-input-row">
         <input type="text" id="chatInput" placeholder="اكتب سؤالك هنا..." autocomplete="off" aria-label="رسالتك للمساعد" />
@@ -438,6 +439,6 @@
       chatForm.requestSubmit();
     }));
 </script>
-<script src="skikdi-visual.js"></script>
+<script src="skikdi-enhancements.js"></script>
 </body>
 </html>

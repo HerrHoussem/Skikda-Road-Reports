@@ -24,9 +24,93 @@
     if (/carte|localis|position|وين|موقع|خريطة|بلدية|commune/.test(t)) return useFr ? 'Indiquez la commune et cliquez sur la carte pour placer le point exact du problème.' : 'قولّي اسم البلدية والحي، وتقدر تضغط على الخريطة باش تحدد البلاصة بالضبط.';
     if (/langue|francais|دارجة|اللغة|عربي/.test(t)) return 'نقدر نعاونك بالدارجة والعربية والفرنسية. / Je peux vous aider en darija, arabe et français.';
     if (/trou|route|nid|حفرة|طريق|تسرب|fuite|ماء|ضو|eclairage/.test(t)) return useFr ? 'Je peux vous guider : choisissez le type de problème, indiquez la commune et décrivez le lieu. Confirmez les informations avant d’envoyer le formulaire.' : 'نعاونك تسجل بلاغ: اختار نوع المشكل، اكتب البلدية ووصف البلاصة، ومن بعد راجع المعلومات قبل ما تبعث.';
-    return useFr ? 'Bonjour ! Je suis SKIKDI Assistant. Je peux vous guider pour créer un signalement, choisir une catégorie ou retrouver la page de suivi. Que souhaitez-vous faire ?' : 'سلام! أنا سكيكدي 🇩🇿 نعاونك تسجل بلاغ، تختار نوع المشكل، ولا تتبع بلاغ قديم. واش حاب تدير؟';
+    return useFr ? 'Bonjour ! Moi, c’est Rafiq. Je vous guide pour créer un signalement, choisir sa catégorie ou retrouver son suivi. Que souhaitez-vous faire ?' : 'سلام! أنا رفيق سكيكدة 🇩🇿 نعاونك تسجل بلاغ، تختار نوع المشكل، ولا تتبع بلاغ قديم. واش حاب تدير؟';
   };
   if (typeof localChatReply === 'function') localChatReply = reply;
   const widget = document.getElementById('chatWidget');
-  if (widget) widget.setAttribute('aria-label', 'SKIKDI Assistant | المساعد السكيكدي');
+  if (widget) {
+    widget.setAttribute('aria-label', 'Rafiq de Skikda | رفيق سكيكدة');
+    const launcher = document.getElementById('chatToggle');
+    const panel = document.getElementById('chatPanel');
+    if (launcher && panel) {
+      const invite = document.createElement('aside');
+      invite.className = 'chat-invite';
+      invite.setAttribute('role', 'note');
+      const mark = document.createElement('span');
+      mark.className = 'chat-invite-mark';
+      mark.setAttribute('aria-hidden', 'true');
+      mark.textContent = '✦';
+      const copy = document.createElement('span');
+      copy.className = 'chat-invite-copy';
+      const title = document.createElement('strong');
+      const description = document.createElement('span');
+      const closeInvite = document.createElement('button');
+      closeInvite.type = 'button';
+      closeInvite.className = 'chat-invite-close';
+      closeInvite.setAttribute('aria-label', isFrench ? 'Masquer le conseil' : 'إخفاء التلميح');
+      closeInvite.textContent = '×';
+      if (isFrench) {
+        title.textContent = 'Besoin d’un coup de main ?';
+        description.textContent = 'Rafiq vous guide pour votre signalement.';
+      } else {
+        title.textContent = 'حاب مساعدة؟';
+        description.textContent = 'رفيق يسهّل عليك إرسال البلاغ.';
+      }
+      copy.append(title, description);
+      invite.append(mark, copy, closeInvite);
+      widget.insertBefore(invite, launcher);
+      invite.addEventListener('click', (event) => {
+        if (event.target === closeInvite) return;
+        launcher.click();
+        invite.classList.remove('is-visible');
+      });
+      closeInvite.addEventListener('click', (event) => {
+        event.stopPropagation();
+        invite.classList.remove('is-visible');
+        try { sessionStorage.setItem('skikda-chat-invite-dismissed', '1'); } catch { /* storage may be disabled */ }
+      });
+      launcher.addEventListener('click', () => {
+        const open = launcher.getAttribute('aria-expanded') === 'true';
+        widget.classList.toggle('chat-is-open', open);
+        if (open) invite.classList.remove('is-visible');
+      });
+      try {
+        if (!sessionStorage.getItem('skikda-chat-invite-dismissed')) {
+          window.setTimeout(() => {
+            if (launcher.getAttribute('aria-expanded') !== 'true') invite.classList.add('is-visible');
+            window.setTimeout(() => invite.classList.remove('is-visible'), 10000);
+          }, 1600);
+        }
+      } catch { /* storage may be disabled */ }
+    }
+  }
+
+  const themeButton = document.createElement('button');
+  themeButton.type = 'button';
+  themeButton.className = 'theme-toggle';
+  themeButton.id = 'themeToggle';
+  const header = document.querySelector('.header-content');
+  if (header) header.appendChild(themeButton);
+  else {
+    themeButton.classList.add('is-floating');
+    document.body.appendChild(themeButton);
+  }
+  let theme = 'light';
+  try { theme = localStorage.getItem('skikda-theme') === 'dark' ? 'dark' : 'light'; } catch { /* storage may be disabled */ }
+  const updateThemeButton = () => {
+    document.documentElement.dataset.theme = theme;
+    if (isFrench) {
+      themeButton.textContent = theme === 'light' ? '☾ Sombre' : '☀ Clair';
+      themeButton.setAttribute('aria-label', theme === 'light' ? 'Activer le thème sombre' : 'Activer le thème clair');
+    } else {
+      themeButton.textContent = theme === 'light' ? '☾ داكن' : '☀ فاتح';
+      themeButton.setAttribute('aria-label', theme === 'light' ? 'تفعيل المظهر الداكن' : 'تفعيل المظهر الفاتح');
+    }
+  };
+  updateThemeButton();
+  themeButton.addEventListener('click', () => {
+    theme = theme === 'light' ? 'dark' : 'light';
+    try { localStorage.setItem('skikda-theme', theme); } catch { /* storage may be disabled */ }
+    updateThemeButton();
+  });
 })();
