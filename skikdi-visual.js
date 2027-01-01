@@ -1,14 +1,14 @@
 (() => {
-const root=document.documentElement, widget=document.getElementById('chatWidget'),toggle=document.getElementById('chatToggle'),panel=document.getElementById('chatPanel');
-const fr=root.lang==='fr';
-const themeButton=document.createElement('button');themeButton.type='button';themeButton.className='site-theme-toggle';themeButton.setAttribute('aria-label',fr?'Changer le thème du site':'تغيير مظهر الموقع');
-const stored=(()=>{try{return localStorage.getItem('skikdi-site-theme')}catch{return null}})();
-function setTheme(light){root.classList.toggle('site-light',light);themeButton.textContent=light?'☾ '+(fr?'Sombre':'داكن'):'☀ '+(fr?'Clair':'فاتح');themeButton.setAttribute('aria-pressed',String(light));try{localStorage.setItem('skikdi-site-theme',light?'light':'dark')}catch{}}
-setTheme(stored==='light');themeButton.addEventListener('click',()=>setTheme(!root.classList.contains('site-light')));
-const header=document.querySelector('.header-content')||document.querySelector('.card');if(header)header.appendChild(themeButton);
+const widget=document.getElementById('chatWidget'),toggle=document.getElementById('chatToggle'),panel=document.getElementById('chatPanel');
 if(!widget||!toggle||!panel)return;
-const badge=document.createElement('span');badge.className='skikdi-invite';badge.textContent=fr?'Besoin d’aide ? Parlons-en !':'تحتاج مساعدة؟ اسقسي سكيكدي!';widget.appendChild(badge);
-toggle.addEventListener('click',()=>badge.classList.add('dismissed'));
-const old=panel.querySelector('.skikdi-theme');if(old)old.remove();
+const fr=document.documentElement.lang==='fr';
+const badge=document.createElement('span');badge.className='skikdi-invite';badge.textContent=fr?'Besoin d’aide ? Parlons-en !':'تحتاج مساعدة؟ اسقسي سكيكدي!';
+widget.appendChild(badge);
+const closeInvite=()=>{badge.classList.add('dismissed');};
+toggle.addEventListener('click',closeInvite);
+const light=document.createElement('button');light.type='button';light.className='skikdi-theme';light.setAttribute('aria-label',fr?'Changer le thème':'تغيير المظهر');light.textContent='☀';
+const header=panel.querySelector('.chat-header');if(header)header.appendChild(light);
+let isLight=false;
+light.addEventListener('click',()=>{isLight=!isLight;widget.classList.toggle('skikdi-light',isLight);light.textContent=isLight?'☾':'☀';light.setAttribute('aria-pressed',String(isLight));});
 const msg=panel.querySelector('.chat-messages');if(msg)msg.setAttribute('tabindex','0');
 })();
