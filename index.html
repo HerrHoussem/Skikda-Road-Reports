@@ -1,181 +1,273 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="fr" dir="ltr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <script>try{document.documentElement.dataset.theme=localStorage.getItem('skikda-theme-v2')==='light'?'light':'dark'}catch{document.documentElement.dataset.theme='dark'}</script>
-  <meta name="description" content="منصة رقمية للإبلاغ عن الحفر، تسربات المياه، وأعطال الإنارة العمومية في ولاية سكيكدة." />
-  <title>بلاغات الطريق - سكيكدة</title>
+  <meta name="description" content="Plateforme numérique pour signaler les nids-de-poule, les fuites d'eau et les pannes d'éclairage public dans la wilaya de Skikda." />
+  <title>Signalements Routiers - Skikda</title>
+
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.maptiler.com/maptiler-sdk-js/v2.5.1/maptiler-sdk.css" />
   <script src="https://cdn.maptiler.com/maptiler-sdk-js/v2.5.1/maptiler-sdk.umd.min.js"></script>
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="../style.css" />
 </head>
 <body>
   <header class="site-header">
     <div class="container header-content">
-      <a href="#home" class="logo" aria-label="بلاغات الطريق - سكيكدة">
-        <span class="logo-icon">🚦</span>
-        <span>بلاغات الطريق - سكيكدة</span>
+      <a href="#home" class="logo" aria-label="Signalements Routiers - Skikda">
+        <span class="logo-icon">SR</span>
+        <span>Signalements Routiers - Skikda</span>
       </a>
-      <button type="button" class="mobile-menu-toggle" aria-controls="siteNav" aria-expanded="false" aria-label="Menu / القائمة">☰</button><nav class="navbar" id="siteNav" aria-label="القائمة الرئيسية">
-        <a href="#home">الرئيسية</a>
-        <a href="#services">أنواع البلاغات</a>
-        <a href="#stats">الإحصائيات</a>
-        <a href="#how-it-works">طريقة العمل</a>
-        <a href="#contact">تواصل</a>
+
+      <button type="button" class="mobile-menu-toggle" aria-controls="siteNav" aria-expanded="false" aria-label="Menu / القائمة">☰</button><nav class="navbar" id="siteNav" aria-label="Menu principal">
+        <a href="#home">Accueil</a>
+        <a href="#services">Types de signalements</a>
+        <a href="#stats">Statistiques</a>
+        <a href="#how-it-works">Fonctionnement</a>
+        <a href="#contact">Contact</a>
       </nav>
+
       <div class="track-search">
-        <input type="text" id="reportSearch" placeholder="أدخل رقم البلاغ (SKK-123456)" />
-        <button type="button" onclick="trackReport()">بحث</button>
+        <input type="text" id="reportSearch" placeholder="ID du signalement (SKK-123456)" />
+        <button type="button" onclick="trackReport()">Suivre</button>
       </div>
-      <a href="fr/index.html" class="header-btn">🇫🇷 Français</a>
-      <a href="#report" class="header-btn">إرسال بلاغ</a>
+
+      <a href="../index.html" class="header-btn">العربية</a>
     </div>
   </header>
 
   <main>
     <section id="home" class="hero">
-      <div class="hero-overlay"><div class="container hero-content">
-        <span class="badge">منصة مواطنة رقمية</span>
-        <h1>ساهم في تحسين الطرقات والخدمات العمومية في ولاية سكيكدة</h1>
-        <p>منصة سهلة وسريعة للإبلاغ عن الحفر، تسربات المياه، وأعطال الإنارة العمومية مع إمكانية تتبع حالة البلاغ.</p>
-        <div class="hero-actions">
-          <a href="#report" class="btn primary-btn">إرسال بلاغ جديد</a>
-          <a href="#how-it-works" class="btn secondary-btn">كيف تعمل المنصة؟</a>
+      <div class="hero-overlay">
+        <div class="container hero-content">
+          <span class="badge">Plateforme citoyenne numérique</span>
+          <h1>Améliorer les routes publiques dans la wilaya de Skikda</h1>
+          <p>
+            Une plateforme simple pour signaler les nids-de-poule, les fuites d'eau et les pannes d'éclairage public, avec suivi de l'état du signalement.
+          </p>
+          <div class="hero-actions">
+            <a href="#report" class="btn primary-btn">Envoyer un signalement</a>
+            <a href="#how-it-works" class="btn secondary-btn">Comment ça marche ?</a>
+          </div>
+          <div class="trust-row" aria-label="Avantages de la plateforme">
+            <div class="trust-card"><strong>Rapide</strong><span>Formulaire simple</span></div>
+            <div class="trust-card"><strong>Organisé</strong><span>Signalements classés</span></div>
+            <div class="trust-card"><strong>Transparent</strong><span>Suivi du statut</span></div>
+          </div>
         </div>
-        <div class="trust-row" aria-label="مميزات المنصة">
-          <div class="trust-card"><strong>سريع</strong><span>نموذج بسيط</span></div>
-          <div class="trust-card"><strong>منظم</strong><span>تصنيف البلاغات</span></div>
-          <div class="trust-card"><strong>شفاف</strong><span>تتبع الحالة</span></div>
-        </div>
-      </div></div>
+      </div>
     </section>
 
     <section id="report" class="report-section section-padding">
       <div class="container report-grid">
         <div class="report-info">
-          <span class="section-label">إرسال بلاغ</span>
-          <h2>سجّل المشكلة التي لاحظتها</h2>
-          <p>النموذج متصل مباشرة بقاعدة بيانات Supabase PostgreSQL. عند إرسال البلاغ يتم حفظه فورًا مع رقم تتبع خاص يمكن استخدامه لاحقًا لمعرفة حالة البلاغ.</p>
+          <span class="section-label">Envoyer un signalement</span>
+          <h2>Déclarez le problème observé</h2>
+          <p>
+            Chaque signalement est enregistré immédiatement avec un numéro de suivi.
+          </p>
           <div class="info-list">
-            <div>✅ تصنيف البلاغ حسب النوع</div>
-            <div>✅ تحديد البلدية أو المنطقة</div>
-            <div>✅ وصف واضح للمشكلة</div>
-            <div>✅ حفظ فوري في قاعدة البيانات</div>
+            <div>Choisir le type de problème</div>
+            <div>Indiquer la zone ou la commune</div>
+            <div>Ajouter une description claire</div>
+            <div>Enregistrement immédiat du signalement</div>
           </div>
         </div>
-        <div class="report-card">
-          <h2>نموذج البلاغ</h2>
-          <p>املأ المعلومات الأساسية وسيتم تسجيل البلاغ في قاعدة البيانات مباشرة.</p>
-          <form class="report-form" id="reportForm">
-            <label for="type">نوع المشكلة</label>
-            <select id="type" name="type" required>
-              <option value="">اختر نوع البلاغ</option>
-              <option value="حفرة في الطريق">حفرة في الطريق</option>
-              <option value="تسرب مياه">تسرب مياه</option>
-              <option value="إنارة عمومية معطلة">إنارة عمومية معطلة</option>
-              <option value="انسداد مجرى">انسداد مجرى</option>
-              <option value="مشكلة أخرى">مشكلة أخرى</option>
-            </select>
-            <label for="location">المنطقة / البلدية</label>
-            <input id="location" name="location" type="text" placeholder="مثال: سكيكدة، عزابة، الحروش..." required />
 
-            <label>تحديد الموقع على الخريطة (اختياري)</label>
+        <div class="report-card">
+          <h2>Formulaire de signalement</h2>
+          <p>Remplissez les informations principales pour enregistrer le signalement.</p>
+          <form class="report-form" id="reportForm">
+            <label for="type">Type de problème</label>
+            <select id="type" name="type" required>
+              <option value="">Choisir le type de signalement</option>
+              <option value="Nid-de-poule">Nid-de-poule</option>
+              <option value="Fuite d'eau">Fuite d'eau</option>
+              <option value="Éclairage public en panne">Éclairage public en panne</option>
+              <option value="Canalisation obstruée">Canalisation obstruée</option>
+              <option value="Autre problème">Autre problème</option>
+            </select>
+
+            <label for="location">Zone / Commune</label>
+            <input id="location" name="location" type="text" placeholder="Exemple : Skikda, Azzaba, El Harrouch" required />
+
+            <label>Localiser sur la carte (optionnel)</label>
             <div class="map-picker">
               <div id="reportMap" class="map-box"></div>
-              <p class="map-hint">📍 انقر على الخريطة لتحديد الموقع الدقيق للمشكلة — سيتم ملء الحقل أعلاه تلقائيًا</p>
+              <p class="map-hint">📍 Cliquez sur la carte pour indiquer l'emplacement exact — le champ ci-dessus sera rempli automatiquement</p>
             </div>
             <input type="hidden" id="latitude" name="latitude" />
             <input type="hidden" id="longitude" name="longitude" />
 
-            <label for="description">وصف المشكلة</label>
-            <textarea id="description" name="description" rows="4" placeholder="اكتب وصفًا مختصرًا للمشكلة..." required></textarea>
+            <label for="description">Description</label>
+            <textarea id="description" name="description" rows="4" placeholder="Décrivez brièvement le problème" required></textarea>
 
-            <label for="photo">صورة المشكلة (اختياري)</label>
+            <label for="photo">Photo du problème (optionnel)</label>
             <div class="photo-upload">
               <input id="photo" name="photo" type="file" accept="image/*" />
-              <img id="photoPreview" class="photo-preview" alt="معاينة الصورة" hidden />
-              <p class="map-hint">📷 يمكنك إرفاق صورة توضح حالة الطريق أو المشكلة (JPG/PNG، أقل من 5MB)</p>
+              <img id="photoPreview" class="photo-preview" alt="Aperçu de la photo" hidden />
+              <p class="map-hint">📷 Vous pouvez joindre une photo montrant l'état de la route ou du problème (JPG/PNG, moins de 5MB)</p>
             </div>
 
-            <button type="submit" class="submit-btn" id="submitBtn">تسجيل البلاغ</button>
+            <button type="submit" class="submit-btn" id="submitBtn">Enregistrer le signalement</button>
             <p id="formMessage" class="form-message"></p>
           </form>
         </div>
       </div>
     </section>
 
-    <section id="services" class="services section-padding"><div class="container">
-      <div class="section-title"><span>الخدمات</span><h2>أنواع البلاغات المدعومة</h2><p>واجهة مصممة لتسهيل جمع البلاغات وتنظيمها حسب نوع المشكلة والأولوية.</p></div>
-      <div class="cards-grid">
-        <article class="service-card"><div class="card-icon">🕳️</div><h3>الحفر والتشققات</h3><p>الإبلاغ عن الحفر أو الطرق المتضررة التي قد تسبب خطرًا على المواطنين والمركبات.</p></article>
-        <article class="service-card"><div class="card-icon">💧</div><h3>تسربات المياه</h3><p>تحديد أماكن التسربات لتقليل الهدر وتحسين سرعة التدخل.</p></article>
-        <article class="service-card"><div class="card-icon">💡</div><h3>الإنارة العمومية</h3><p>التبليغ عن المصابيح أو الأعمدة المعطلة للمساعدة في تحسين السلامة ليلًا.</p></article>
+    <section id="services" class="services section-padding">
+      <div class="container">
+        <div class="section-title">
+          <span>Services</span>
+          <h2>Types de signalements pris en charge</h2>
+          <p>Une interface pour faciliter la collecte et l'organisation des signalements selon le type de problème.</p>
+        </div>
+        <div class="cards-grid">
+          <article class="service-card">
+            <div class="card-icon">01</div>
+            <h3>Nids-de-poule et routes endommagées</h3>
+            <p>Signaler les routes détériorées pouvant représenter un risque pour les citoyens et les véhicules.</p>
+          </article>
+          <article class="service-card">
+            <div class="card-icon">02</div>
+            <h3>Fuites d'eau</h3>
+            <p>Identifier les emplacements des fuites afin de réduire le gaspillage et accélérer l'intervention.</p>
+          </article>
+          <article class="service-card">
+            <div class="card-icon">03</div>
+            <h3>Éclairage public</h3>
+            <p>Signaler les lampes ou poteaux défectueux pour améliorer la sécurité publique.</p>
+          </article>
+        </div>
       </div>
-    </div></section>
+    </section>
 
-    <section id="stats" class="stats-section"><div class="container stats-grid">
-      <div class="stat-box"><strong id="totalReports">0</strong><span>بلاغ مسجل</span></div>
-      <div class="stat-box"><strong id="resolvedReports">0</strong><span>بلاغ تمت معالجته</span></div>
-      <div class="stat-box"><strong id="pendingReports">0</strong><span>بلاغ قيد المتابعة</span></div>
-      <div class="stat-box"><strong>24/7</strong><span>إمكانية الإرسال</span></div>
-    </div></section>
-
-    <section id="reports-map" class="reports-map-section section-padding"><div class="container">
-      <div class="section-title"><span>خريطة تفاعلية</span><h2>البلاغات على الخريطة</h2><p>استعرض مواقع البلاغات المسجلة عبر المنصة في مختلف بلديات ولاية سكيكدة.</p></div>
-      <div id="reportsMapContainer" class="map-box map-box-large"></div>
-    </div></section>
-
-    <section id="how-it-works" class="how section-padding"><div class="container">
-      <div class="section-title"><span>طريقة العمل</span><h2>ثلاث خطوات بسيطة</h2></div>
-      <div class="steps-grid">
-        <div class="step-card"><span class="step-number">01</span><h3>اختيار نوع البلاغ</h3><p>اختر المشكلة: حفرة، تسرب مياه، إنارة معطلة أو مشكلة أخرى.</p></div>
-        <div class="step-card"><span class="step-number">02</span><h3>إضافة التفاصيل</h3><p>أضف البلدية والوصف حتى يكون البلاغ واضحًا وسهل المتابعة.</p></div>
-        <div class="step-card"><span class="step-number">03</span><h3>تتبع الحالة</h3><p>يُحفظ البلاغ في قاعدة البيانات مع رقم تتبع خاص لمتابعته لاحقًا.</p></div>
+    <section id="stats" class="stats-section">
+      <div class="container stats-grid">
+        <div class="stat-box"><strong id="totalReports">0</strong><span>Signalements enregistrés</span></div>
+        <div class="stat-box"><strong id="resolvedReports">0</strong><span>Signalements résolus</span></div>
+        <div class="stat-box"><strong id="pendingReports">0</strong><span>Signalements en suivi</span></div>
+        <div class="stat-box"><strong>24/7</strong><span>Soumission disponible</span></div>
       </div>
-    </div></section>
+    </section>
 
-    <section class="cta-section"><div class="container cta-box"><div><h2>هل لاحظت مشكلة في الطريق؟</h2><p>ساهم الآن في جعل ولاية سكيكدة أكثر أمانًا وتنظيمًا.</p></div><a href="#report" class="btn primary-btn">إرسال بلاغ الآن</a></div></section>
-
-    <section id="contact" class="contact-section section-padding"><div class="container">
-      <div class="section-title"><span>تواصل معنا</span><h2>معلومات الاتصال</h2><p>يمكنكم التواصل معنا للإبلاغ عن المشاكل أو الاستفسارات المتعلقة بالمنصة.</p></div>
-      <div class="contact-grid contact-grid-compact">
-        <div class="contact-card"><div class="contact-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"></rect><path d="m3 7 9 6 9-6"></path></svg></div><h3>البريد الإلكتروني</h3><a href="mailto:lavilledeskikda@gmail.com">lavilledeskikda@gmail.com</a></div>
-        <div class="contact-card"><div class="contact-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg></div><h3>العنوان</h3><p>ولاية سكيكدة - الجزائر</p></div>
+    <section id="reports-map" class="reports-map-section section-padding">
+      <div class="container">
+        <div class="section-title">
+          <span>Carte interactive</span>
+          <h2>Signalements sur la carte</h2>
+          <p>Consultez les emplacements des signalements enregistrés dans les différentes communes de la wilaya de Skikda.</p>
+        </div>
+        <div id="reportsMapContainer" class="map-box map-box-large"></div>
       </div>
-    </div></section>
+    </section>
+
+    <section id="how-it-works" class="how section-padding">
+      <div class="container">
+        <div class="section-title">
+          <span>Fonctionnement</span>
+          <h2>Trois étapes simples</h2>
+        </div>
+        <div class="steps-grid">
+          <div class="step-card">
+            <span class="step-number">01</span>
+            <h3>Choisir le type</h3>
+            <p>Sélectionnez le problème : nid-de-poule, fuite d'eau, éclairage défectueux.</p>
+          </div>
+          <div class="step-card">
+            <span class="step-number">02</span>
+            <h3>Ajouter les détails</h3>
+            <p>Ajoutez la commune, l'emplacement et une description claire pour faciliter le suivi.</p>
+          </div>
+          <div class="step-card">
+            <span class="step-number">03</span>
+            <h3>Suivre l'état</h3>
+            <p>Le signalement est enregistré avec un numéro de suivi pour consulter son état plus tard.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta-section">
+      <div class="container cta-box">
+        <div>
+          <h2>Un problème sur la route ?</h2>
+          <p>Aidez à rendre la wilaya de Skikda plus sûre et mieux organisée.</p>
+        </div>
+        <a href="#report" class="btn primary-btn">Envoyer maintenant</a>
+      </div>
+    </section>
+
+    <section id="contact" class="contact-section section-padding">
+      <div class="container">
+        <div class="section-title">
+          <span>Contact</span>
+          <h2>Informations de contact</h2>
+          <p>Pour les questions ou les informations supplémentaires, contactez-nous via les moyens suivants.</p>
+        </div>
+        <div class="contact-grid contact-grid-compact">
+          <div class="contact-card">
+            <div class="contact-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"></rect><path d="m3 7 9 6 9-6"></path></svg></div>
+            <h3>Email</h3>
+            <a href="mailto:lavilledeskikda@gmail.com">lavilledeskikda@gmail.com</a>
+          </div>
+          <div class="contact-card">
+            <div class="contact-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg></div>
+            <h3>Adresse</h3>
+            <p>Wilaya de Skikda - Algérie</p>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
-  <footer class="footer"><p style="text-align:center; margin:0;">© 2026 منصة بلاغات الطريق - سكيكدة. جميع الحقوق محفوظة.</p></footer>
+  <footer class="footer">
+   
+  </footer>
 
-  <div id="chatWidget" class="chat-widget" dir="rtl">
-    <button id="chatToggle" class="chat-toggle" type="button" aria-label="فتح Skikdi Assistant" aria-controls="chatPanel" aria-expanded="false"><span class="chat-brand-mark" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M14 6h20a8 8 0 0 1 8 8v14a8 8 0 0 1-8 8H22l-11 8v-9a8 8 0 0 1-5-7V14a8 8 0 0 1 8-8Z"/><path d="M18 29c0-5 12-5 12-12 0-3-2-5-5-5s-5 2-5 5m5 7v1"/><circle cx="34" cy="14" r="2.5"/></svg></span><span class="chat-launch-copy"><strong>Skikdi Assistant</strong><small>اسألني، نعاونك</small></span><span class="chat-launch-arrow" aria-hidden="true">↗</span></button>
-    <section id="chatPanel" class="chat-panel" aria-label="مساعد بلاغات الطريق" hidden>
+  <!-- AI Assistant Chat Widget -->
+  <div id="chatWidget" class="chat-widget">
+    <button id="chatToggle" class="chat-toggle" type="button" aria-label="Ouvrir Skikdi Assistant" aria-controls="chatPanel" aria-expanded="false">
+      <span class="chat-brand-mark" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M14 6h20a8 8 0 0 1 8 8v14a8 8 0 0 1-8 8H22l-11 8v-9a8 8 0 0 1-5-7V14a8 8 0 0 1 8-8Z"/><path d="M18 29c0-5 12-5 12-12 0-3-2-5-5-5s-5 2-5 5m5 7v1"/><circle cx="34" cy="14" r="2.5"/></svg></span><span class="chat-launch-copy"><strong>Skikdi Assistant</strong><small>Une question ? Je vous guide</small></span><span class="chat-launch-arrow" aria-hidden="true">↗</span>
+    </button>
+
+    <div id="chatPanel" class="chat-panel" hidden>
       <div class="chat-header">
-        <div class="chat-header-info"><span class="chat-avatar" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M14 6h20a8 8 0 0 1 8 8v14a8 8 0 0 1-8 8H22l-11 8v-9a8 8 0 0 1-5-7V14a8 8 0 0 1 8-8Z" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M18 29c0-5 12-5 12-12 0-3-2-5-5-5s-5 2-5 5m5 7v1" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="34" cy="14" r="2.5" fill="currentColor"/></svg></span><div><strong>Skikdi Assistant</strong><span class="chat-status">دليل بلاغاتك، بالدارجة والعربية والفرنسية</span></div></div>
-        <button id="chatClose" class="chat-close" type="button" aria-label="إغلاق المحادثة">✕</button>
+        <div class="chat-header-info">
+          <span class="chat-avatar" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M14 6h20a8 8 0 0 1 8 8v14a8 8 0 0 1-8 8H22l-11 8v-9a8 8 0 0 1-5-7V14a8 8 0 0 1 8-8Z" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M18 29c0-5 12-5 12-12 0-3-2-5-5-5s-5 2-5 5m5 7v1" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="34" cy="14" r="2.5" fill="currentColor"/></svg></span>
+          <div>
+            <strong>Skikdi Assistant</strong>
+            <span class="chat-status">Votre guide, en français et en darija</span>
+          </div>
+        </div>
+        <button id="chatClose" class="chat-close" aria-label="Fermer la conversation">✕</button>
       </div>
+
       <div id="chatMessages" class="chat-messages" role="log" aria-live="polite" aria-relevant="additions">
-        <div class="chat-msg chat-msg-bot">سلام 👋 أنا Skikdi Assistant، نعاونك توصل للمعلومة وتبعث بلاغك بسهولة. واش حاب تدير اليوم؟</div>
+        <div class="chat-msg chat-msg-bot">
+          Bonjour 👋 Je suis Skikdi Assistant. Je vous guide pour signaler un problème ou retrouver le suivi de votre signalement. Comment puis-je vous aider ?
+        </div>
       </div>
-      <div class="chat-quick-actions" aria-label="أسئلة سريعة">
-        <button type="button" data-chat-prompt="ماذا أكتب في البلاغ؟">تجهيز بلاغ</button>
-        <button type="button" data-chat-prompt="كيف أتابع بلاغي؟">متابعة بلاغ</button><button type="button" data-chat-prompt="اختار اللغة: الدارجة / العربية / Français">🌐 اللغات</button>
+
+      <div class="chat-quick-actions" aria-label="Questions rapides">
+        <button type="button" data-chat-prompt="Que dois-je inclure dans mon signalement ?">Préparer un signalement</button>
+        <button type="button" data-chat-prompt="Comment suivre mon signalement ?">Suivre un signalement</button><button type="button" data-chat-prompt="Choisissez une langue : العربية / Français / Darija">🌐 Langues</button>
       </div>
       <form id="chatForm" class="chat-input-row">
-        <input type="text" id="chatInput" placeholder="اكتب سؤالك هنا..." autocomplete="off" aria-label="رسالتك للمساعد" />
-        <button type="submit" id="chatSend" aria-label="إرسال الرسالة">➤</button>
+        <input type="text" id="chatInput" placeholder="Écrivez votre question..." autocomplete="off" />
+        <button type="submit" id="chatSend" aria-label="Envoyer">➤</button>
       </form>
-    </section>
+    </div>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
-    const SUPABASE_URL = 'https://xhgjmqyjbtnbdxvronhs.supabase.co';
-    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_QBNv1eSIBsuzfu5j_eaRVA_UC3vF6KH';
+    const SUPABASE_URL = "https://xhgjmqyjbtnbdxvronhs.supabase.co";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_QBNv1eSIBsuzfu5j_eaRVA_UC3vF6KH";
     const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
     // ---- MapTiler setup ----
@@ -208,7 +300,7 @@
 
     async function reverseGeocode(lng, lat) {
       try {
-        const res = await fetch(`https://api.maptiler.com/geocoding/${lng},${lat}.json?key=dPBZSDYwl0XPGHZAnXlA&language=ar`);
+        const res = await fetch(`https://api.maptiler.com/geocoding/${lng},${lat}.json?key=dPBZSDYwl0XPGHZAnXlA&language=fr`);
         const data = await res.json();
         const place = data && data.features && data.features[0] ? data.features[0].place_name : null;
         if (place) document.getElementById('location').value = place;
@@ -252,13 +344,13 @@
         const safePhotoUrl = typeof report.photo_url === 'string' && /^https:\/\//i.test(report.photo_url)
           ? escapeHTML(report.photo_url) : '';
         const photoHtml = safePhotoUrl
-          ? `<img src="${safePhotoUrl}" alt="صورة البلاغ" style="width:100%;max-width:200px;border-radius:8px;margin-top:6px;display:block;" />`
+          ? `<img src="${safePhotoUrl}" alt="Photo du signalement" style="width:100%;max-width:200px;border-radius:8px;margin-top:6px;display:block;" />`
           : '';
         const popupHtml = `
-          <div style="font-family:Tajawal,Cairo,sans-serif; direction:rtl; text-align:right; min-width:160px;">
+          <div style="font-family:Tajawal,Cairo,sans-serif; text-align:left; min-width:160px;">
             <strong>${escapeHTML(report.issue_type)}</strong><br/>
             <span>${escapeHTML(report.location)}</span><br/>
-            <span style="opacity:.7;">رقم البلاغ: ${escapeHTML(report.report_id)}</span>
+            <span style="opacity:.7;">N° : ${escapeHTML(report.report_id)}</span>
             ${photoHtml}
           </div>`;
 
@@ -281,7 +373,7 @@
       const file = photoInput.files[0];
       if (!file) { photoPreview.hidden = true; return; }
       if (file.size > MAX_PHOTO_SIZE) {
-        showMessage('حجم الصورة كبير جدًا. الحد الأقصى 5MB.', 'error');
+        showMessage("La photo est trop volumineuse. Maximum 5MB.", 'error');
         photoInput.value = '';
         photoPreview.hidden = true;
         return;
@@ -302,8 +394,15 @@
       return data ? data.publicUrl : null;
     }
 
-    function generateReportId() { return `SKK-${Math.floor(100000 + Math.random() * 900000)}`; }
-    function showMessage(message, type) { formMessage.textContent = message; formMessage.className = `form-message ${type}`; }
+    function generateReportId() {
+      const randomPart = Math.floor(100000 + Math.random() * 900000);
+      return `SKK-${randomPart}`;
+    }
+
+    function showMessage(message, type) {
+      formMessage.textContent = message;
+      formMessage.className = `form-message ${type}`;
+    }
 
     async function handleReportSubmit(event) {
       event.preventDefault();
@@ -314,29 +413,44 @@
       const longitude = document.getElementById('longitude').value;
       const photoFile = photoInput.files[0] || null;
       const trackingId = generateReportId();
-      if (!issueType || !location || !description) { showMessage('يرجى ملء جميع الحقول المطلوبة.', 'error'); return; }
-      submitBtn.disabled = true; submitBtn.textContent = 'جاري التسجيل...'; showMessage('', '');
+
+      if (!issueType || !location || !description) {
+        showMessage('Veuillez remplir tous les champs.', 'error');
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Enregistrement...';
+      showMessage('', '');
 
       let photoUrl = null;
       if (photoFile) {
-        submitBtn.textContent = 'جاري رفع الصورة...';
+        submitBtn.textContent = 'Envoi de la photo...';
         photoUrl = await uploadPhoto(photoFile, trackingId);
-        submitBtn.textContent = 'جاري التسجيل...';
+        submitBtn.textContent = 'Enregistrement...';
       }
 
       const { error } = await supabaseClient.from('reports').insert({
         report_id: trackingId,
         issue_type: issueType,
-        location,
-        description,
+        location: location,
+        description: description,
         status: 'new',
         latitude: latitude ? parseFloat(latitude) : null,
         longitude: longitude ? parseFloat(longitude) : null,
-        photo_url: photoUrl,
+        photo_url: photoUrl
       });
-      submitBtn.disabled = false; submitBtn.textContent = 'تسجيل البلاغ';
-      if (error) { console.error('Supabase insert error:', error); showMessage('حدث خطأ أثناء إرسال البلاغ. تأكد من RLS policies واسم الأعمدة في Supabase.', 'error'); return; }
-      showMessage(`تم تسجيل البلاغ بنجاح. رقم التتبع: ${trackingId}`, 'success');
+
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Enregistrer le signalement';
+
+      if (error) {
+        console.error('Supabase insert error:', error);
+        showMessage("Erreur lors de l'envoi du signalement. Veuillez réessayer dans un instant.", 'error');
+        return;
+      }
+
+      showMessage(`Signalement enregistré. Numéro de suivi : ${trackingId}`, 'success');
       reportForm.reset();
       photoPreview.hidden = true;
       if (pickerMarker) { pickerMarker.remove(); pickerMarker = null; }
@@ -348,16 +462,36 @@
       const totalEl = document.getElementById('totalReports');
       const resolvedEl = document.getElementById('resolvedReports');
       const pendingEl = document.getElementById('pendingReports');
-      const { count: total, error: totalError } = await supabaseClient.from('reports').select('*', { count: 'exact', head: true });
-      const { count: resolved, error: resolvedError } = await supabaseClient.from('reports').select('*', { count: 'exact', head: true }).eq('status', 'resolved');
-      if (totalError || resolvedError) { console.error('Supabase stats error:', totalError || resolvedError); return; }
-      const totalCount = total || 0; const resolvedCount = resolved || 0; const pendingCount = Math.max(totalCount - resolvedCount, 0);
-      totalEl.textContent = totalCount; resolvedEl.textContent = resolvedCount; pendingEl.textContent = pendingCount;
+
+      const { count: total, error: totalError } = await supabaseClient
+        .from('reports')
+        .select('*', { count: 'exact', head: true });
+
+      const { count: resolved, error: resolvedError } = await supabaseClient
+        .from('reports')
+        .select('*', { count: 'exact', head: true })
+        .eq('status', 'resolved');
+
+      if (totalError || resolvedError) {
+        console.error('Supabase stats error:', totalError || resolvedError);
+        return;
+      }
+
+      const totalCount = total || 0;
+      const resolvedCount = resolved || 0;
+      const pendingCount = Math.max(totalCount - resolvedCount, 0);
+
+      totalEl.textContent = totalCount;
+      resolvedEl.textContent = resolvedCount;
+      pendingEl.textContent = pendingCount;
     }
 
     function trackReport() {
       const reportId = document.getElementById('reportSearch').value.trim();
-      if (!reportId) { alert('يرجى إدخال رقم البلاغ'); return; }
+      if (!reportId) {
+        alert('Veuillez saisir le numéro du signalement.');
+        return;
+      }
       window.location.href = 'track.html?reportId=' + encodeURIComponent(reportId);
     }
 
@@ -367,6 +501,10 @@
     initReportsMap();
     reportsMap.on('load', loadReportsOnMap);
 
+    /* =====================================================
+       SKIKDI Assistant | المساعد السكيكدي — parle avec la fonction Supabase
+       "chat-assistant" (même backend que la version arabe)
+       ===================================================== */
     const chatToggle = document.getElementById('chatToggle');
     const chatPanel = document.getElementById('chatPanel');
     const chatClose = document.getElementById('chatClose');
@@ -374,72 +512,117 @@
     const chatForm = document.getElementById('chatForm');
     const chatInput = document.getElementById('chatInput');
     const chatSend = document.getElementById('chatSend');
+
     let chatHistory = [];
 
-    function toggleChat(open) {
-      chatPanel.hidden = !open;
-      chatToggle.setAttribute('aria-expanded', String(open));
-      chatToggle.classList.toggle('is-open', open);
-      if (open) chatInput.focus(); else chatToggle.focus();
+    function openChat() {
+      chatPanel.hidden = false;
+      chatToggle.classList.add('is-open');
+      chatToggle.setAttribute('aria-expanded', 'true');
+      chatInput.focus();
     }
-    chatToggle.addEventListener('click', () => toggleChat(chatPanel.hidden));
-    chatClose.addEventListener('click', () => toggleChat(false));
+    function closeChat() {
+      chatPanel.hidden = true;
+      chatToggle.classList.remove('is-open');
+      chatToggle.setAttribute('aria-expanded', 'false');
+      chatToggle.focus();
+    }
 
-    function appendChatMessage(text, sender) {
-      const item = document.createElement('div');
-      item.className = `chat-msg chat-msg-${sender}`;
-      item.textContent = text;
-      chatMessages.appendChild(item);
+    chatToggle.addEventListener('click', () => {
+      if (chatPanel.hidden) openChat(); else closeChat();
+    });
+    chatClose.addEventListener('click', closeChat);
+
+    function appendMessage(text, sender) {
+      const el = document.createElement('div');
+      el.className = `chat-msg chat-msg-${sender}`;
+      el.textContent = text;
+      chatMessages.appendChild(el);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+      return el;
+    }
+
+    function appendTypingIndicator() {
+      const el = document.createElement('div');
+      el.className = 'chat-msg chat-msg-bot chat-msg-typing';
+      el.id = 'chatTyping';
+      el.innerHTML = '<span></span><span></span><span></span>';
+      chatMessages.appendChild(el);
       chatMessages.scrollTop = chatMessages.scrollHeight;
     }
-    function localChatReply(message) {
-      const text = message.toLocaleLowerCase('ar');
-      if (/متابع|تتبع|حالة|رقم البلاغ|skk-/.test(text)) return 'لمتابعة بلاغك، أدخل رقم التتبع (مثل SKK-123456) في خانة البحث أعلى الصفحة ثم اضغط «بحث».';
-      if (/صور|صورة/.test(text)) return 'إرفاق الصورة اختياري. أضف صورة واضحة بحجم 5 ميغابايت أو أقل، وتجنب إظهار وجوه الأشخاص أو لوحات السيارات.';
-      if (/نوع|أختار|اختار|حفرة|تسرب|إنارة/.test(text)) return 'اختر «حفرة في الطريق» للطريق المتضرر، أو «تسرب مياه»، أو «إنارة عمومية معطلة». اختر «مشكلة أخرى» إذا لم تجد تصنيفًا مناسبًا.';
-      if (/موقع|خريطة|أين|وين|بلدية/.test(text)) return 'اكتب اسم البلدية أو الحي، ويمكنك النقر على الخريطة لتحديد موقع المشكلة بدقة.';
-      return 'لإرسال بلاغ: اختر نوع المشكلة، اكتب البلدية ووصفًا واضحًا، وحدد موقعها على الخريطة إن أمكن. بعد الإرسال سيظهر رقم تتبع البلاغ. اضغط «إرسال بلاغ» للبدء.';
+    function removeTypingIndicator() {
+      const el = document.getElementById('chatTyping');
+      if (el) el.remove();
     }
+
+    function localChatReply(message) {
+      const text = message.toLocaleLowerCase('fr');
+      if (/suiv|statut|numéro|numero|skk-/.test(text)) {
+        return 'Pour suivre un signalement, saisissez son numéro (par exemple SKK-123456) dans le champ de suivi en haut de la page, puis appuyez sur « Suivre ». Vous pouvez aussi ouvrir la page de suivi.';
+      }
+      if (/photo|image/.test(text)) {
+        return 'Une photo est facultative. Vous pouvez joindre une image JPG ou PNG de 5 Mo maximum. Évitez les visages et les plaques d’immatriculation.';
+      }
+      if (/type|catégorie|categorie|quoi signaler/.test(text)) {
+        return 'Choisissez « Nid-de-poule » pour une route abîmée, « Fuite d’eau » pour une fuite, « Éclairage public en panne » pour un lampadaire, ou « Autre problème » si aucune catégorie ne convient.';
+      }
+      if (/carte|localisation|position|où|ou/.test(text)) {
+        return 'Indiquez d’abord la commune ou le quartier. Vous pouvez aussi cliquer sur la carte pour marquer l’emplacement précis.';
+      }
+      return 'Pour envoyer un signalement, choisissez sa catégorie, indiquez la commune, décrivez le problème et ajoutez éventuellement une photo. Le numéro de suivi s’affiche après l’envoi. Vous pouvez commencer avec le bouton « Envoyer un signalement ».';
+    }
+
     async function sendChatMessage(event) {
       event.preventDefault();
       const message = chatInput.value.trim();
       if (!message) return;
-      appendChatMessage(message, 'user');
+
+      appendMessage(message, 'user');
       chatInput.value = '';
       chatInput.disabled = true;
       chatSend.disabled = true;
-      const typing = document.createElement('div');
-      typing.className = 'chat-msg chat-msg-bot chat-msg-typing';
-      typing.setAttribute('aria-label', 'جارٍ التفكير');
-      typing.innerHTML = '<span></span><span></span><span></span>';
-      chatMessages.appendChild(typing);
-      chatMessages.scrollTop = chatMessages.scrollHeight;
+      appendTypingIndicator();
+
       try {
-        const { data, error } = await supabaseClient.functions.invoke('chat-assistant', { body: { message, history: chatHistory } });
-        typing.remove();
+        const { data, error } = await supabaseClient.functions.invoke('chat-assistant', {
+          body: { message: message, history: chatHistory }
+        });
+
+        removeTypingIndicator();
+
         if (error || !data || data.error || typeof data.reply !== 'string') {
-          appendChatMessage(localChatReply(message), 'bot');
-        } else {
-          const reply = data.reply;
-          appendChatMessage(reply, 'bot');
-          chatHistory.push({ role: 'user', content: message }, { role: 'assistant', content: reply });
-          if (chatHistory.length > 12) chatHistory = chatHistory.slice(-12);
+          console.error('Chat assistant error:', error || data?.error);
+          appendMessage(localChatReply(message), 'bot');
+          return;
         }
-      } catch (error) {
-        typing.remove();
-        appendChatMessage(localChatReply(message), 'bot');
+
+        const reply = data.reply;
+        appendMessage(reply, 'bot');
+        chatHistory.push({ role: 'user', content: message });
+        chatHistory.push({ role: 'assistant', content: reply });
+
+        if (chatHistory.length > 20) {
+          chatHistory = chatHistory.slice(-20);
+        }
+      } catch (err) {
+        removeTypingIndicator();
+        console.error('Chat assistant exception:', err);
+        appendMessage(localChatReply(message), 'bot');
       } finally {
         chatInput.disabled = false;
         chatSend.disabled = false;
         chatInput.focus();
       }
     }
+
     chatForm.addEventListener('submit', sendChatMessage);
-    document.querySelectorAll('[data-chat-prompt]').forEach((button) => button.addEventListener('click', () => {
-      chatInput.value = button.dataset.chatPrompt;
-      chatForm.requestSubmit();
-    }));
-</script>
-<script src="skikdi-enhancements.js"></script>
+    document.querySelectorAll('[data-chat-prompt]').forEach((button) => {
+      button.addEventListener('click', () => {
+        chatInput.value = button.dataset.chatPrompt;
+        chatForm.requestSubmit();
+      });
+    });
+  </script>
+<script src="../skikdi-enhancements.js"></script>
 </body>
 </html>
