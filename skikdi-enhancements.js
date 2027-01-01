@@ -254,3 +254,14 @@
   new MutationObserver(() => widget.classList.toggle('chat-is-open', !panel.hidden))
     .observe(panel, { attributes: true, attributeFilter: ['hidden'] });
 })();
+
+// Make the website installable as an app
+(() => {
+  const base = new URL('./', document.currentScript.src);
+  const add = (tag, attrs) => document.head.appendChild(Object.assign(document.createElement(tag), attrs));
+  add('link', { rel: 'manifest', href: new URL('manifest.webmanifest', base).href });
+  add('link', { rel: 'apple-touch-icon', href: new URL('apple-touch-icon.png', base).href });
+  add('link', { rel: 'icon', href: new URL('icon-192.png', base).href });
+  add('meta', { name: 'theme-color', content: '#07151c' });
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register(new URL('sw.js', base).href).catch(() => {});
+})();
