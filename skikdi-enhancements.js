@@ -27,7 +27,7 @@
       location: 'Indiquez d’abord la commune et le quartier. Vous pouvez cliquer sur la carte pour placer le point exact du problème.',
       category: 'Choisissez « Nid-de-poule » pour une route abîmée, « Fuite d’eau » pour une fuite, ou « Éclairage public en panne » pour un lampadaire. Choisissez « Autre problème » si besoin.',
       report: 'Dans la description, indiquez ce qui s’est passé, l’endroit précis et la commune. Exemple : « Nid-de-poule profond près de [repère], dans la commune de [nom]. » Ajoutez une photo si elle aide à montrer le problème.',
-      other: 'Je peux vous guider pour préparer un signalement, choisir sa catégorie, préciser sa localisation, joindre une photo ou suivre un numéro SKK. Dites-moi ce que vous avez constaté.'
+      other: 'L’assistant intelligent est indisponible pour le moment. Je peux seulement vous aider pour les signalements : catégorie, localisation, photo et suivi.'
     } : {
       language: 'نقدر نفهم الدارجة الجزائرية والعربية والفرنسية. اكتب كيما تهدر، ما تحتاجش تختار كلمات معيّنة.',
       tracking: 'باش تتبع البلاغ، دخل رقم التتبع كيما SKK-123456 في الخانة اللي فوق واضغط «بحث». ما نقدرش نأكد الحالة بلا ما نشوف الملف.',
@@ -35,7 +35,7 @@
       location: 'اكتب اسم البلدية والحي، وتقدر تضغط على الخريطة باش تحدد البلاصة بالضبط.',
       category: 'اختار «حفرة في الطريق» للطريق المكسّر، «تسرب مياه» لتسرب الماء، ولا «إنارة عمومية معطلة» للضو المعطّل. إذا ما لقيتش النوع، اختار «مشكلة أخرى».',
       report: 'في الوصف اكتب واش صرا، البلاصة بالضبط، واسم البلدية. مثال: «حفرة كبيرة حدّ [معلم] في بلدية [الاسم]». زيد تصويرة إذا تعاون باش توضح المشكل.',
-      other: 'نقدر نعاونك تحضّر بلاغ، تختار النوع، تحدد البلاصة، تزيد تصويرة، ولا تتبع رقم SKK. احكيلي واش شفت.'
+      other: 'المساعد الذكي ماهوش متاح حاليا. نقدر نعاونك غير في البلاغات: النوع، البلاصة، التصويرة والمتابعة.'
     };
     if (/langue|francais|darija|اللغة|عربي|اللغات/.test(t)) return answers.language;
     if (/skk-|suiv|statut|track|تتبع|متابع|بلاغي|بلاغ قديم|درت|نتبع|نتابع/.test(t)) return answers.tracking;

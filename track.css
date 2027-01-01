@@ -1,0 +1,6 @@
+html[data-theme] body{background:#07151c;font-family:'Readex Pro',Cairo,sans-serif}
+html[data-theme] .card{background:#0f232d;border:1px solid #1f3a46;border-top:4px solid #ffb020;border-radius:18px;max-width:100%;overflow-wrap:anywhere}
+html[data-theme] .info-row{background:#0a1b23}
+html[data-theme=light] body{background:#f3f7f8}
+html[data-theme=light] .card{background:#fff;border-color:#cfdde2;border-top-color:#ffb020}
+html[data-theme=light] .info-row{background:#f3f7f8}

@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <script>try{document.documentElement.dataset.theme=localStorage.getItem('skikda-theme-v2')==='light'?'light':'dark'}catch{document.documentElement.dataset.theme='dark'}</script>
   <meta name="description" content="منصة رقمية للإبلاغ عن الحفر، تسربات المياه، وأعطال الإنارة العمومية في ولاية سكيكدة." />
   <title>بلاغات الطريق - سكيكدة</title>
@@ -420,8 +420,7 @@
         if (error || !data || data.error || typeof data.reply !== 'string') {
           appendChatMessage(localChatReply(message), 'bot');
         } else {
-          const repeatedWelcome = /choisissez.{0,30}(mot-clé|mot cle|keyword)|choose.{0,30}keyword|comment puis-je vous aider|que souhaitez-vous faire|how can i help|what would you like to do|واش\s+حاب\s+تدير/i.test(data.reply);
-          const reply = repeatedWelcome ? localChatReply(message) : data.reply;
+          const reply = data.reply;
           appendChatMessage(reply, 'bot');
           chatHistory.push({ role: 'user', content: message }, { role: 'assistant', content: reply });
           if (chatHistory.length > 12) chatHistory = chatHistory.slice(-12);
