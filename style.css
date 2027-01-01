@@ -141,29 +141,26 @@ p{ margin:0 0 1em; color:var(--text-lo); } a{ color:inherit; text-decoration:non
 .chat-msg-typing{display:flex;align-items:center;gap:5px;min-height:36px}.chat-msg-typing span{width:6px;height:6px;border-radius:50%;background:var(--teal);animation:chat-bounce .8s infinite alternate}.chat-msg-typing span:nth-child(2){animation-delay:.2s}.chat-msg-typing span:nth-child(3){animation-delay:.4s}@keyframes chat-bounce{to{opacity:.3;transform:translateY(-3px)}}
 @media(max-width:600px){.chat-widget{right:14px;bottom:14px}.chat-widget[dir="rtl"]{left:14px}.chat-panel{bottom:70px;width:calc(100vw - 28px);height:min(520px,calc(100vh - 100px))}.chat-toggle{width:54px;height:54px}}
 
-/* SKIKDI mobile-first improvements */
-.mobile-menu-toggle{display:none;background:var(--night-800);border:1px solid var(--teal-line);color:var(--text-hi);border-radius:10px;font-size:1.4rem;padding:5px 14px}
-.chat-avatar{background:linear-gradient(135deg,#2fe2c9,#146b91);color:#06110d;font-size:1.35rem}
-.chat-header-info strong{font-size:.86rem;letter-spacing:.01em}
-.chat-toggle{background:linear-gradient(135deg,#2fe2c9,#3a93d0);border:2px solid rgba(255,255,255,.5)}
-@media(max-width:1050px){
- .mobile-menu-toggle{display:inline-flex;align-items:center;justify-content:center}
- .header-content{flex-wrap:wrap}
- .navbar{display:none;width:100%;order:10;flex-direction:column;align-items:stretch;gap:0;background:var(--night-800);padding:10px 16px;border-radius:14px}
- .navbar.mobile-open{display:flex}
- .navbar a{padding:12px;border-bottom:1px solid var(--border-soft)}
-}
-@media(max-width:600px){
- .container{padding-left:16px;padding-right:16px}
- .header-content{gap:10px;padding:12px 16px}
- .header-btn{padding:9px 13px}
- .track-search{min-width:0}
- .track-search input{min-width:0;flex:1}
- .report-card{padding:20px 16px}
- .hero{min-height:75vh}
- .hero-content{padding-bottom:42px}
- .hero-actions .btn{width:100%}
- .cta-box{padding:26px 20px}
- .chat-panel{max-height:calc(100dvh - 105px)}
- .chat-messages{min-height:0}
-}
+/* SKIKDI Assistant 3: fresh visual identity, attention cue, light chat and small-screen layout */
+.chat-widget{z-index:9999;--sk-bg:#0b1728;--sk-surface:#15283b;--sk-text:#f4f9fc;--sk-border:#315066;--sk-accent:#6af4d5;font-family:inherit}
+.chat-toggle{position:relative;width:70px;height:70px;display:grid;place-items:center;border-radius:22px!important;background:linear-gradient(145deg,#76f4d9,#36b6da)!important;color:#07324a!important;box-shadow:0 12px 35px #00c6ba55,0 0 0 5px #5de4d222!important;transform:rotate(-5deg);transition:transform .25s,box-shadow .25s}
+.chat-toggle:hover,.chat-toggle:focus-visible{transform:rotate(0deg) scale(1.08);box-shadow:0 16px 42px #00c6ba77!important}
+.chat-toggle svg{width:38px;height:38px}.chat-toggle:after{content:'';position:absolute;top:7px;right:7px;width:10px;height:10px;border:2px solid #08324a;background:#fff;border-radius:50%}
+.skikdi-invite{position:absolute;bottom:82px;right:0;max-width:235px;min-width:180px;background:#fff;color:#12354a;padding:12px 16px;border-radius:18px 18px 4px 18px;font-size:.86rem;font-weight:750;box-shadow:0 12px 35px #0005;animation:sk-appear .6s ease both;pointer-events:none;text-align:center}
+.chat-widget[dir="rtl"] .skikdi-invite{right:auto;left:0;border-radius:18px 18px 18px 4px}
+.skikdi-invite.dismissed,.chat-widget:has(.chat-panel:not([hidden])) .skikdi-invite{display:none}
+@keyframes sk-appear{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.chat-panel{background:var(--sk-bg)!important;border:1px solid var(--sk-border)!important;border-radius:24px!important;box-shadow:0 22px 70px #0008!important;overflow:hidden}
+.chat-header{background:linear-gradient(115deg,#11405c,#167f88)!important;padding:16px!important;gap:10px}
+.chat-avatar{display:grid;place-items:center;background:#e4fff9!important;color:#116879!important;width:46px;height:46px;border-radius:15px!important;flex-shrink:0}
+.chat-avatar svg{width:29px;height:29px}.chat-header-info{min-width:0;flex:1}.chat-header-info strong{color:#fff!important;font-size:.92rem!important}.chat-status{color:#d5f7f2!important}
+.skikdi-theme{border:1px solid #ffffff55;background:#ffffff22;color:white;border-radius:10px;min-width:36px;height:36px;cursor:pointer;font-size:1.1rem}
+.chat-messages,.chat-quick-actions{background:var(--sk-bg)!important}.chat-msg-bot{background:var(--sk-surface)!important;color:var(--sk-text)!important;border-color:var(--sk-border)!important}.chat-msg-user{background:#176f7a!important;color:white!important;border-color:#2fabb3!important}
+.chat-quick-actions button{background:var(--sk-surface)!important;color:var(--sk-text)!important;border-color:var(--sk-border)!important;border-radius:12px!important}
+.chat-input-row{background:var(--sk-surface)!important;border-color:var(--sk-border)!important}.chat-input-row input{background:var(--sk-bg)!important;color:var(--sk-text)!important;border-color:var(--sk-border)!important}
+.chat-input-row button{background:#6af4d5!important;color:#063b43!important}
+.chat-widget.skikdi-light{--sk-bg:#f5f9fd;--sk-surface:#fff;--sk-text:#17344b;--sk-border:#cbdde8}
+.skikdi-light .chat-header{background:linear-gradient(115deg,#167b94,#39b7a3)!important}
+.skikdi-light .chat-msg-user{background:#d5f8f0!important;color:#164b50!important;border-color:#9cdbd2!important}
+@media(max-width:600px){.chat-widget{bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;right:12px!important;left:auto!important}.chat-widget[dir="rtl"]{right:auto!important;left:12px!important}.chat-toggle{width:60px;height:60px;border-radius:19px!important}.chat-toggle svg{width:32px;height:32px}.chat-panel{position:fixed!important;left:8px!important;right:8px!important;bottom:calc(80px + env(safe-area-inset-bottom,0px))!important;top:auto!important;width:auto!important;max-width:none!important;height:min(72dvh,650px)!important;max-height:calc(100dvh - 100px)!important;border-radius:20px!important}.chat-messages{min-height:0!important;overflow-y:auto!important}.chat-quick-actions{max-width:100%;overflow-x:auto}.skikdi-invite{bottom:72px;max-width:190px;font-size:.78rem}}
+@media(prefers-reduced-motion:reduce){.chat-toggle,.skikdi-invite{animation:none;transition:none}}
