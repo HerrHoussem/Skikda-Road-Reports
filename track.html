@@ -3,7 +3,6 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<script>try{const savedTheme=localStorage.getItem('skikda-theme');document.documentElement.dataset.theme=savedTheme==='dark'?'dark':'light'}catch{document.documentElement.dataset.theme='light'}</script>
 
 <title>منصة متابعة البلاغات - ولاية سكيكدة</title>
 
@@ -161,23 +160,13 @@ h1{
         font-size:17px;
     }
 }
-
-html[data-theme="light"] body{background:linear-gradient(145deg,#dceaf2,#f4f7fb 58%,#e6f1ee);background-attachment:scroll}
-html[data-theme="light"] .card{background:rgba(255,255,255,.96);color:#15263b}
-html[data-theme="light"] .info-row{background:#f4f7fb;border-right-color:#087f72}
-html[data-theme="light"] h1,html[data-theme="light"] .info-row strong{color:#15263b}
-html[data-theme="light"] .subtitle{color:#52627a}
-html[data-theme="dark"] body{background:linear-gradient(145deg,#071525,#0a1220 60%,#0d292d);background-attachment:scroll}
-html[data-theme="dark"] .card{background:rgba(15,28,51,.97);color:#eef3fa}
-html[data-theme="dark"] .info-row{background:#0a1220;color:#e8eef5;border-right-color:#2fe2c9}
-html[data-theme="dark"] h1,html[data-theme="dark"] .info-row strong{color:#eef3fa}
-html[data-theme="dark"] .subtitle{color:#a7b6cc}
-.theme-toggle.is-floating{position:fixed;top:14px;right:14px;z-index:1001;padding:9px 14px;border:1px solid rgba(22,39,62,.2);border-radius:999px;background:#fff;color:#15263b;font:700 14px 'Cairo',sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.18)}
-html[dir="rtl"] .theme-toggle.is-floating{right:auto;left:14px}
-html[data-theme="dark"] .theme-toggle.is-floating{background:#142a48;color:#eef3fa;border-color:rgba(255,255,255,.2)}
-@media(max-width:768px){body{padding:14px}.card{padding:24px 18px}.info-row{font-size:16px}.theme-toggle.is-floating{top:10px;right:10px}.timeline{gap:12px}}
 </style>
-</head>
+<style>
+.site-theme-toggle{position:fixed;top:12px;right:12px;z-index:5;border-radius:30px;padding:10px 16px;border:1px solid #9cb9cc;background:#173e5b;color:white;cursor:pointer}
+.site-light body{background:linear-gradient(#eef7f9dc,#eef7f9dc),url('skikda-banner.jpg');color:#18344a}
+.site-light .card{background:#fff}.site-light .info-row{background:#f2f8fb}
+.site-light .site-theme-toggle{background:#fff;color:#173e5b}
+</style></head>
 
 <body>
 
@@ -335,7 +324,6 @@ async function loadReport(){
 loadReport();
 
 </script>
-<script src="skikdi-enhancements.js"></script>
 
-</body>
+<script src="skikdi-visual.js?v=4"></script></body>
 </html>
