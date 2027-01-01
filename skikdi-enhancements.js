@@ -245,3 +245,12 @@
     if (phone.matches && !panel.hidden) document.activeElement.blur();
   });
 })();
+
+// Show the chat button again however the chat gets closed
+(() => {
+  const widget = document.getElementById('chatWidget');
+  const panel = document.getElementById('chatPanel');
+  if (!widget || !panel) return;
+  new MutationObserver(() => widget.classList.toggle('chat-is-open', !panel.hidden))
+    .observe(panel, { attributes: true, attributeFilter: ['hidden'] });
+})();
