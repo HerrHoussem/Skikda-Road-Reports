@@ -133,3 +133,83 @@
     updateThemeButton();
   });
 })();
+
+// Modern chat launcher: animated bot icon, intent buttons and gentle reminders
+(() => {
+  const widget = document.getElementById('chatWidget');
+  const launcher = document.getElementById('chatToggle');
+  const input = document.getElementById('chatInput');
+  const invite = widget && widget.querySelector('.chat-invite');
+  if (!launcher || !input || !invite) return;
+  const fr = document.documentElement.lang.startsWith('fr');
+  const t = fr
+    ? { hi: 'Salut ! Que voulez-vous faire ?', form: 'Besoin d’aide pour le formulaire ?', chips: [['Signaler un problème', 'Comment signaler un problème ?'], ['Suivre mon signalement', 'Comment suivre mon signalement ?'], ['Poser une question', '']] }
+    : { hi: 'سلام! واش حاب تدير؟', form: 'تحتاج مساعدة في الاستمارة؟', chips: [['نبلّغ على مشكل', 'كيفاش نبعث بلاغ؟'], ['نتبع بلاغي', 'كيفاش نتبع بلاغي؟'], ['عندي سؤال', '']] };
+
+  const bot = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 12V6" stroke="#04211d" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="5" r="3" fill="#ffb020"/><rect x="6" y="12" width="36" height="28" rx="12" fill="#04211d"/><g class="bot-eyes" fill="#6ff5e2"><ellipse cx="17" cy="24" rx="3.5" ry="4.5"/><ellipse cx="31" cy="24" rx="3.5" ry="4.5"/></g><path d="M18 33q6 4 12 0" fill="none" stroke="#6ff5e2" stroke-width="2.5" stroke-linecap="round"/></svg>';
+  widget.querySelectorAll('.chat-brand-mark, .chat-avatar').forEach((el) => { el.innerHTML = bot; });
+
+  const css = document.createElement('style');
+  css.textContent = `
+  .chat-widget .chat-toggle{position:relative;background:linear-gradient(135deg,#6ff5e2,#3cc6b5);animation:bot-float 3.5s ease-in-out infinite}
+  .chat-widget .chat-toggle::after{content:"";position:absolute;inset-block-start:2px;inset-inline-end:4px;width:11px;height:11px;border-radius:50%;background:#35e06f;border:2px solid #07151c}
+  .chat-brand-mark svg,.chat-avatar svg{width:100%;height:100%;stroke-width:0}
+  .chat-brand-mark,.chat-widget .chat-avatar{width:44px;height:44px}
+  .bot-eyes{transition:translate .15s}.bot-eyes ellipse{transform-box:fill-box;transform-origin:center;animation:bot-blink 4s infinite}
+  .chat-widget .chat-invite{display:block;position:absolute;bottom:calc(100% + 12px);inset-inline-end:0;width:min(290px,calc(100vw - 32px));padding:14px;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:18px;box-shadow:0 16px 40px #0007;opacity:0;visibility:hidden;translate:0 10px;transition:.25s}
+  .chat-widget .chat-invite.is-visible{opacity:1;visibility:visible;translate:0 0}
+  .chat-widget.chat-is-open .chat-invite{display:none}
+  .chat-invite-mark,.chat-invite-copy>span{display:none}.chat-invite-copy strong{display:block;padding-inline-end:28px}
+  .chat-invite-close{position:absolute;top:8px;inset-inline-end:8px;width:32px;height:32px;border:0;background:none;font-size:20px}
+  .bot-chips{display:grid;gap:6px;margin-top:10px}
+  .bot-chips button{min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--field);text-align:start;padding:6px 12px}
+  .bot-chips button:hover{border-color:var(--sea)}
+  @keyframes bot-float{50%{translate:0 -6px}}
+  @keyframes bot-blink{0%,92%,100%{scale:1 1}95%{scale:1 .1}}
+  @media(prefers-reduced-motion:reduce){.chat-toggle,.bot-eyes ellipse{animation:none!important}}`;
+  document.head.appendChild(css);
+
+  const title = invite.querySelector('.chat-invite-copy strong');
+  title.textContent = t.hi;
+  const chips = document.createElement('div');
+  chips.className = 'bot-chips';
+  t.chips.forEach(([label, question]) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = label;
+    button.addEventListener('click', (event) => {
+      event.stopPropagation();
+      invite.classList.remove('is-visible');
+      launcher.click();
+      if (!question) return;
+      input.value = question;
+      const form = input.closest('form');
+      if (form) form.requestSubmit();
+    });
+    chips.appendChild(button);
+  });
+  invite.appendChild(chips);
+
+  // Eyes follow the mouse
+  document.addEventListener('pointermove', (e) => {
+    const box = launcher.getBoundingClientRect();
+    const x = Math.sign(e.clientX - box.x) * 2;
+    const y = Math.sign(e.clientY - box.y) * 1.5;
+    widget.querySelectorAll('.bot-eyes').forEach((el) => { el.style.translate = `${x}px ${y}px`; });
+  }, { passive: true });
+
+  // One reminder when the visitor reaches the report form
+  const report = document.getElementById('report');
+  let dismissed = false;
+  invite.querySelector('.chat-invite-close').addEventListener('click', () => { dismissed = true; });
+  if (report && 'IntersectionObserver' in window) {
+    const watcher = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting || dismissed || launcher.getAttribute('aria-expanded') === 'true') return;
+      watcher.disconnect();
+      title.textContent = t.form;
+      invite.classList.add('is-visible');
+      setTimeout(() => invite.classList.remove('is-visible'), 9000);
+    }, { threshold: 0.3 });
+    watcher.observe(report);
+  }
+})();
