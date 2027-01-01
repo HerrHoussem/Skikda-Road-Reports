@@ -59,6 +59,12 @@
     const params = new URLSearchParams(window.location.search);
     const reportId = params.get("reportId");
 
+    function escapeHTML(value) {
+      return String(value ?? '').replace(/[&<>"']/g, (char) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[char]);
+    }
+
     async function loadReport() {
       if (!reportId) {
         document.getElementById("result").innerHTML = "<div class='info-row'>Numéro de signalement manquant.</div>";
@@ -93,10 +99,10 @@
 
       document.getElementById("result").innerHTML = `
         <div class="report-info">
-          <div class="info-row"><strong>Numéro du signalement :</strong> ${data.report_id}</div>
-          <div class="info-row"><strong>Type de problème :</strong> ${data.issue_type}</div>
-          <div class="info-row"><strong>Localisation :</strong> ${data.location}</div>
-          <div class="info-row"><strong>Description :</strong> ${data.description}</div>
+          <div class="info-row"><strong>Numéro du signalement :</strong> ${escapeHTML(data.report_id)}</div>
+          <div class="info-row"><strong>Type de problème :</strong> ${escapeHTML(data.issue_type)}</div>
+          <div class="info-row"><strong>Localisation :</strong> ${escapeHTML(data.location)}</div>
+          <div class="info-row"><strong>Description :</strong> ${escapeHTML(data.description)}</div>
           <div class="info-row"><strong>Statut :</strong> <span class="${statusClass}">${statusText}</span></div>
           <div class="info-row"><strong>Date :</strong> ${createdAt}</div>
         </div>

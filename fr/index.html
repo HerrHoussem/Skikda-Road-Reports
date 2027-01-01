@@ -230,7 +230,7 @@
 
   <!-- AI Assistant Chat Widget -->
   <div id="chatWidget" class="chat-widget">
-    <button id="chatToggle" class="chat-toggle" aria-label="Ouvrir l'assistant">
+    <button id="chatToggle" class="chat-toggle" type="button" aria-label="Ouvrir l'assistant" aria-controls="chatPanel" aria-expanded="false">
       <span class="chat-toggle-icon">💬</span>
     </button>
 
@@ -240,18 +240,22 @@
           <span class="chat-avatar">🤖</span>
           <div>
             <strong>Assistant virtuel</strong>
-            <span class="chat-status">En ligne</span>
+            <span class="chat-status">Aide pour les signalements et leur suivi</span>
           </div>
         </div>
         <button id="chatClose" class="chat-close" aria-label="Fermer la conversation">✕</button>
       </div>
 
-      <div id="chatMessages" class="chat-messages">
+      <div id="chatMessages" class="chat-messages" role="log" aria-live="polite" aria-relevant="additions">
         <div class="chat-msg chat-msg-bot">
           Bonjour 👋 Je suis l'assistant virtuel de la plateforme Signalements Routiers. Je peux vous aider à remplir le formulaire, choisir le type de problème, ou suivre un signalement existant. Comment puis-je vous aider ?
         </div>
       </div>
 
+      <div class="chat-quick-actions" aria-label="Questions rapides">
+        <button type="button" data-chat-prompt="Que dois-je inclure dans mon signalement ?">Préparer un signalement</button>
+        <button type="button" data-chat-prompt="Comment suivre mon signalement ?">Suivre un signalement</button>
+      </div>
       <form id="chatForm" class="chat-input-row">
         <input type="text" id="chatInput" placeholder="Écrivez votre question..." autocomplete="off" />
         <button type="submit" id="chatSend" aria-label="Envoyer">➤</button>
@@ -314,6 +318,12 @@
       reportsMap.addControl(new maptilersdk.NavigationControl(), 'top-left');
     }
 
+    function escapeHTML(value) {
+      return String(value ?? '').replace(/[&<>"']/g, (char) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[char]);
+    }
+
     async function loadReportsOnMap() {
       if (!reportsMap) return;
       const { data, error } = await supabaseClient
@@ -330,14 +340,16 @@
         if (Number.isNaN(lat) || Number.isNaN(lng)) return;
 
         const color = report.status === 'resolved' ? '#2fe2c9' : '#f5a94e';
-        const photoHtml = report.photo_url
-          ? `<img src="${report.photo_url}" alt="Photo du signalement" style="width:100%;max-width:200px;border-radius:8px;margin-top:6px;display:block;" />`
+        const safePhotoUrl = typeof report.photo_url === 'string' && /^https:\/\//i.test(report.photo_url)
+          ? escapeHTML(report.photo_url) : '';
+        const photoHtml = safePhotoUrl
+          ? `<img src="${safePhotoUrl}" alt="Photo du signalement" style="width:100%;max-width:200px;border-radius:8px;margin-top:6px;display:block;" />`
           : '';
         const popupHtml = `
           <div style="font-family:Tajawal,Cairo,sans-serif; text-align:left; min-width:160px;">
-            <strong>${report.issue_type || ''}</strong><br/>
-            <span>${report.location || ''}</span><br/>
-            <span style="opacity:.7;">N° : ${report.report_id || ''}</span>
+            <strong>${escapeHTML(report.issue_type)}</strong><br/>
+            <span>${escapeHTML(report.location)}</span><br/>
+            <span style="opacity:.7;">N° : ${escapeHTML(report.report_id)}</span>
             ${photoHtml}
           </div>`;
 
@@ -505,11 +517,14 @@
     function openChat() {
       chatPanel.hidden = false;
       chatToggle.classList.add('is-open');
+      chatToggle.setAttribute('aria-expanded', 'true');
       chatInput.focus();
     }
     function closeChat() {
       chatPanel.hidden = true;
       chatToggle.classList.remove('is-open');
+      chatToggle.setAttribute('aria-expanded', 'false');
+      chatToggle.focus();
     }
 
     chatToggle.addEventListener('click', () => {
@@ -539,6 +554,23 @@
       if (el) el.remove();
     }
 
+    function localChatReply(message) {
+      const text = message.toLocaleLowerCase('fr');
+      if (/suiv|statut|numéro|numero|skk-/.test(text)) {
+        return 'Pour suivre un signalement, saisissez son numéro (par exemple SKK-123456) dans le champ de suivi en haut de la page, puis appuyez sur « Suivre ». Vous pouvez aussi ouvrir la page de suivi.';
+      }
+      if (/photo|image/.test(text)) {
+        return 'Une photo est facultative. Vous pouvez joindre une image JPG ou PNG de 5 Mo maximum. Évitez les visages et les plaques d’immatriculation.';
+      }
+      if (/type|catégorie|categorie|quoi signaler/.test(text)) {
+        return 'Choisissez « Nid-de-poule » pour une route abîmée, « Fuite d’eau » pour une fuite, « Éclairage public en panne » pour un lampadaire, ou « Autre problème » si aucune catégorie ne convient.';
+      }
+      if (/carte|localisation|position|où|ou/.test(text)) {
+        return 'Indiquez d’abord la commune ou le quartier. Vous pouvez aussi cliquer sur la carte pour marquer l’emplacement précis.';
+      }
+      return 'Pour envoyer un signalement, choisissez sa catégorie, indiquez la commune, décrivez le problème et ajoutez éventuellement une photo. Le numéro de suivi s’affiche après l’envoi. Vous pouvez commencer avec le bouton « Envoyer un signalement ».';
+    }
+
     async function sendChatMessage(event) {
       event.preventDefault();
       const message = chatInput.value.trim();
@@ -557,9 +589,9 @@
 
         removeTypingIndicator();
 
-        if (error || !data || data.error) {
+        if (error || !data || data.error || typeof data.reply !== 'string') {
           console.error('Chat assistant error:', error || data?.error);
-          appendMessage("Désolé, une erreur s'est produite. Réessayez plus tard.", 'bot');
+          appendMessage(localChatReply(message), 'bot');
           return;
         }
 
@@ -573,7 +605,7 @@
       } catch (err) {
         removeTypingIndicator();
         console.error('Chat assistant exception:', err);
-        appendMessage("Désolé, impossible de contacter l'assistant pour le moment.", 'bot');
+        appendMessage(localChatReply(message), 'bot');
       } finally {
         chatInput.disabled = false;
         chatSend.disabled = false;
@@ -582,6 +614,12 @@
     }
 
     chatForm.addEventListener('submit', sendChatMessage);
+    document.querySelectorAll('[data-chat-prompt]').forEach((button) => {
+      button.addEventListener('click', () => {
+        chatInput.value = button.dataset.chatPrompt;
+        chatForm.requestSubmit();
+      });
+    });
   </script>
 </body>
 </html>
