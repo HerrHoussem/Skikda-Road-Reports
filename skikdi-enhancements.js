@@ -213,3 +213,35 @@
     watcher.observe(report);
   }
 })();
+
+// Phones: keep the chat inside the visible screen, above the keyboard
+(() => {
+  const panel = document.getElementById('chatPanel');
+  const launcher = document.getElementById('chatToggle');
+  const viewport = window.visualViewport;
+  if (!panel || !launcher || !viewport) return;
+  const phone = window.matchMedia('(max-width: 760px)');
+  const messages = panel.querySelector('.chat-messages');
+  const css = document.createElement('style');
+  css.textContent = '@media(max-width:760px){.chat-panel>*:not(.chat-messages){flex:none}.chat-panel .chat-messages{min-height:0}.chat-panel .chat-header{padding-top:calc(12px + env(safe-area-inset-top))}}';
+  document.head.appendChild(css);
+  const fit = () => {
+    const open = !panel.hidden && phone.matches;
+    document.documentElement.style.overflow = open ? 'hidden' : '';
+    panel.style.top = open ? `${viewport.offsetTop}px` : '';
+    panel.style.height = open ? `${viewport.height}px` : '';
+    panel.style.bottom = open ? 'auto' : '';
+    panel.style.paddingBottom = open && window.innerHeight - viewport.height > 150 ? '0' : '';
+  };
+  const fitAndScroll = () => {
+    fit();
+    if (messages) messages.scrollTop = messages.scrollHeight;
+  };
+  viewport.addEventListener('resize', fitAndScroll);
+  viewport.addEventListener('scroll', fit);
+  new MutationObserver(fitAndScroll).observe(panel, { attributes: true, attributeFilter: ['hidden'] });
+  // Do not pop the keyboard up as soon as the chat opens
+  launcher.addEventListener('click', () => {
+    if (phone.matches && !panel.hidden) document.activeElement.blur();
+  });
+})();
