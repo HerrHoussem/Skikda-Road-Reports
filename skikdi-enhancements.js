@@ -428,3 +428,24 @@
     if (message.classList.contains('success')) try { localStorage.setItem('skikda-last-report', Date.now()); } catch {}
   }).observe(message, { attributes: true });
 })();
+
+// Tracking page: show the admin's reply under the report
+(() => {
+  const result = document.getElementById('result');
+  const id = new URLSearchParams(location.search).get('reportId');
+  if (!result || !id) return;
+  let asked = false;
+  const show = async () => {
+    const info = result.querySelector('.report-info');
+    if (!info || asked) return;
+    asked = true;
+    const { data } = await supabaseClient.from('reports').select('admin_note').eq('report_id', id).single();
+    if (!data || !data.admin_note) return;
+    const box = document.createElement('div'), label = document.createElement('strong');
+    box.className = 'info-row'; box.style.whiteSpace = 'pre-line';
+    label.textContent = document.documentElement.lang.startsWith('fr') ? 'Réponse de l’administration : ' : 'رد الإدارة: ';
+    box.append(label, data.admin_note); info.append(box);
+  };
+  new MutationObserver(show).observe(result, { childList: true });
+  show();
+})();
