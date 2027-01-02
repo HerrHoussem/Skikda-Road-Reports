@@ -311,3 +311,65 @@
     if (box.hidden) { box.hidden = false; box.replaceChildren(row(found[0])); }
   }).observe(message, { childList: true, attributes: true });
 })();
+
+// "Install the app" section
+(() => {
+  const anchor = document.querySelector('.stats-section') || document.querySelector('.footer');
+  const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  if (!anchor || standalone) return;
+  const fr = document.documentElement.lang.startsWith('fr');
+  const icon = new URL('icon-192.png', new URL('./', document.querySelector('link[rel=manifest]').href)).href;
+  const t = fr ? {
+    nav: 'Installer l’appli', title: 'Skikda dans votre poche', lead: 'Ajoutez le site à votre écran d’accueil : gratuit, sans App Store, et signalez un problème en un geste.',
+    button: 'Installer maintenant', tip: 'Touchez chaque étape quand elle est faite.', done: 'Bravo ! Cherchez l’icône Skikda sur votre écran d’accueil.', wa: 'Vous venez de WhatsApp ? Copiez l’adresse et ouvrez-la dans', copy: 'Copier l’adresse', copied: 'Adresse copiée ✓',
+    ios: ['Ouvrez ce site dans <b>Safari</b>', 'Touchez <b>Partager</b> ⬆️ (ou d’abord <b>•••</b>)', 'Choisissez <b>Sur l’écran d’accueil</b>', 'Touchez <b>Ajouter</b>'],
+    android: ['Ouvrez ce site dans <b>Chrome</b>', 'Touchez le menu <b>⋮</b> en haut', 'Choisissez <b>Installer l’application</b> ou <b>Ajouter à l’écran d’accueil</b>', 'Confirmez avec <b>Installer</b> ou <b>Ajouter</b>']
+  } : {
+    nav: 'ثبّت التطبيق', title: 'سكيكدة في جيبك', lead: 'زيد الموقع للشاشة الرئيسية تاع هاتفك: مجاني، بلا متجر، وبلّغ على أي مشكل بلمسة وحدة.',
+    button: 'ثبّت الآن', tip: 'المس كل خطوة كي تكمّلها.', done: 'برافو! راك تلقى أيقونة سكيكدة في الشاشة الرئيسية.', wa: 'جيت من واتساب؟ انسخ الرابط وحلّو في', copy: 'انسخ الرابط', copied: 'تم نسخ الرابط ✓',
+    ios: ['حلّ الموقع في <b>Safari</b>', 'المس زر <b>المشاركة</b> ⬆️ (أو <b>•••</b> الأول)', 'اختار <b>إضافة إلى الشاشة الرئيسية</b>', 'المس <b>إضافة</b>'],
+    android: ['حلّ الموقع في <b>Chrome</b>', 'المس القائمة <b>⋮</b> الفوق', 'اختار <b>تثبيت التطبيق</b> أو <b>الإضافة إلى الشاشة الرئيسية</b>', 'أكّد بـ <b>تثبيت</b> أو <b>إضافة</b>']
+  };
+  const css = document.createElement('style');
+  css.textContent = '.install{padding:56px 0}.install-card{background:linear-gradient(140deg,var(--surface),var(--field));border:1px solid var(--line);border-radius:24px;padding:28px;display:grid;grid-template-columns:1fr 1.2fr;gap:32px}.install img{width:112px;border-radius:26px;box-shadow:0 14px 34px #0008;animation:app-float 3.5s ease-in-out infinite;margin-bottom:18px}.install p{color:var(--muted)}.install-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}.install button{min-height:48px;border:1px solid var(--line);border-radius:12px;background:var(--field);padding:10px 14px}.install .install-tabs [aria-pressed=true]{background:var(--sea);color:#04211d;font-weight:600}.install ol{list-style:none;display:grid;gap:8px;margin:10px 0}.install li button{width:100%;display:flex;gap:12px;align-items:center;text-align:start}.install li i{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#17110a;font-style:normal;font-weight:700}.install li button[aria-pressed=true]{border-color:var(--sea);opacity:.7}.install li button[aria-pressed=true] i{background:var(--sea)}.install progress{width:100%;height:8px;accent-color:var(--sea)}.install .install-now{background:var(--accent);color:#17110a;font-weight:700;margin-top:16px}@keyframes app-float{50%{translate:0 -8px}}@media(max-width:760px){.install-card{grid-template-columns:1fr;padding:18px}}@media(prefers-reduced-motion:reduce){.install img{animation:none}}';
+  document.head.appendChild(css);
+  const section = document.createElement('section');
+  section.id = 'install';
+  section.className = 'install';
+  section.innerHTML = `<div class="container install-card"><div><img src="${icon}" alt=""><h2>${t.title}</h2><p>${t.lead}</p><button type="button" class="install-now" hidden>${t.button}</button></div>
+    <div><div class="install-tabs"><button type="button" data-os="ios">iPhone</button><button type="button" data-os="android">Android</button></div>
+    <p>${t.tip}</p><ol></ol><progress max="4" value="0"></progress><p class="install-done" aria-live="polite"></p>
+    <p>${t.wa} <span class="browser"></span>.</p><button type="button" class="install-copy">${t.copy}</button></div></div>`;
+  anchor.before(section);
+  const list = section.querySelector('ol');
+  const bar = section.querySelector('progress');
+  const done = section.querySelector('.install-done');
+  const show = (os) => {
+    section.querySelectorAll('[data-os]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.os === os)));
+    section.querySelector('.browser').textContent = os === 'ios' ? 'Safari' : 'Chrome';
+    list.innerHTML = t[os].map((step, i) => `<li><button type="button" aria-pressed="false"><i>${i + 1}</i><span>${step}</span></button></li>`).join('');
+    bar.value = 0;
+    done.textContent = '';
+  };
+  section.querySelectorAll('[data-os]').forEach((b) => b.addEventListener('click', () => show(b.dataset.os)));
+  list.addEventListener('click', (e) => {
+    const step = e.target.closest('button');
+    if (!step) return;
+    step.setAttribute('aria-pressed', String(step.getAttribute('aria-pressed') !== 'true'));
+    bar.value = list.querySelectorAll('[aria-pressed=true]').length;
+    done.textContent = bar.value === 4 ? `🎉 ${t.done}` : '';
+  });
+  const copy = section.querySelector('.install-copy');
+  copy.addEventListener('click', () => navigator.clipboard.writeText(location.href).then(() => { copy.textContent = t.copied; }));
+  show(/android/i.test(navigator.userAgent) ? 'android' : 'ios');
+
+  // Android/Chrome can install with one tap when the browser allows it
+  const now = section.querySelector('.install-now');
+  let prompt;
+  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); prompt = e; now.hidden = false; });
+  now.addEventListener('click', async () => { if (!prompt) return; prompt.prompt(); await prompt.userChoice; prompt = null; now.hidden = true; });
+  window.addEventListener('appinstalled', () => { now.hidden = true; done.textContent = `🎉 ${t.done}`; });
+
+  const nav = document.querySelector('.navbar');
+  if (nav) nav.appendChild(Object.assign(document.createElement('a'), { href: '#install', textContent: `📲 ${t.nav}` }));
+})();
