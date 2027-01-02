@@ -265,3 +265,49 @@
   add('meta', { name: 'theme-color', content: '#07151c' });
   if ('serviceWorker' in navigator) navigator.serviceWorker.register(new URL('sw.js', base).href).catch(() => {});
 })();
+
+// Help visitors keep their tracking number
+(() => {
+  const message = document.getElementById('formMessage');
+  if (!message) return;
+  const fr = document.documentElement.lang.startsWith('fr');
+  const t = fr
+    ? { title: 'Gardez votre numéro de suivi', last: 'Vos derniers signalements', copy: 'Copier', copied: 'Copié ✓', text: 'Mon signalement à Skikda. Numéro de suivi : ', open: 'Suivre', email: 'E-mail' }
+    : { title: 'احتفظ برقم التتبع', last: 'آخر بلاغاتك', copy: 'نسخ', copied: 'تم النسخ ✓', text: 'بلاغي في سكيكدة. رقم التتبع: ', open: 'تتبع', email: 'البريد' };
+  const key = 'skikda-reports';
+  const read = () => { try { return JSON.parse(localStorage.getItem(key)) || []; } catch { return []; } };
+
+  const css = document.createElement('style');
+  css.textContent = '.keep-box{margin-top:14px;padding:14px;border:1px solid var(--line);border-radius:12px;display:grid;gap:10px}.keep-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.keep-row b{width:100%;font-size:1.2rem;color:var(--accent);direction:ltr;text-align:start}.keep-row>*:not(b){min-height:42px;padding:0 14px;display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:10px;background:var(--field);font-size:.9rem}';
+  document.head.appendChild(css);
+  const box = document.createElement('div');
+  box.className = 'keep-box';
+  message.after(box);
+
+  const row = (id) => {
+    const link = new URL(`track.html?reportId=${id}`, location.href).href;
+    const text = encodeURIComponent(`${t.text}${id}\n${link}`);
+    const line = document.createElement('div');
+    line.className = 'keep-row';
+    line.innerHTML = `<b>${id}</b><button type="button">${t.copy}</button><a href="https://wa.me/?text=${text}" target="_blank" rel="noopener">WhatsApp</a><a href="sms:?&body=${text}">SMS</a><a href="mailto:?subject=${id}&body=${text}">${t.email}</a><a href="${link}">${t.open}</a>`;
+    const button = line.querySelector('button');
+    button.addEventListener('click', () => navigator.clipboard.writeText(id).then(() => { button.textContent = t.copied; }));
+    return line;
+  };
+  const render = (title) => {
+    const ids = read().filter((id) => /^SKK-\d{6}$/.test(id));
+    box.hidden = !ids.length;
+    const heading = document.createElement('strong');
+    heading.textContent = title;
+    box.replaceChildren(heading, ...ids.slice(0, 3).map(row));
+  };
+  render(t.last);
+
+  new MutationObserver(() => {
+    const found = message.textContent.match(/SKK-\d{6}/);
+    if (!found || !message.classList.contains('success')) return;
+    try { localStorage.setItem(key, JSON.stringify([found[0], ...read().filter((id) => id !== found[0])].slice(0, 3))); } catch { /* storage may be disabled */ }
+    render(t.title);
+    if (box.hidden) { box.hidden = false; box.replaceChildren(row(found[0])); }
+  }).observe(message, { childList: true, attributes: true });
+})();
