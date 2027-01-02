@@ -30,6 +30,7 @@ article{background:var(--card);border:1px solid var(--line);border-inline-start:
 article.inprogress{border-inline-start-color:#5b9dff}article.resolved{border-inline-start-color:var(--sea)}
 article img{max-height:220px;max-width:100%;border-radius:8px;display:block;margin:8px 0}
 .meta{color:var(--muted);font-size:.85rem}#msg{min-height:1.7em;font-weight:600}
+.num{font-weight:600;user-select:all;width:fit-content}
 </style>
 </head>
 <body>
@@ -160,7 +161,7 @@ function render() {
 function card(r) {
   const a = el('article', null, r.status);
   const date = r.created_at ? new Date(r.created_at).toLocaleString(lang === 'ar' ? 'ar-DZ' : 'fr-DZ') : '';
-  a.append(el('h2', r.issue_type), el('p', `${r.report_id}  ${date}`, 'meta'), el('p', r.location), el('p', r.description));
+  a.append(el('h2', r.issue_type), Object.assign(el('p', r.report_id, 'num'), { dir: 'ltr' }), el('p', date, 'meta'), el('p', r.location), el('p', r.description));
   if (/^https:\/\//i.test(r.photo_url || '')) {
     const link = el('a'), img = el('img'); img.src = link.href = r.photo_url; img.alt = ''; img.loading = 'lazy';
     link.target = '_blank'; link.rel = 'noopener noreferrer'; link.append(img); a.append(link);
@@ -225,7 +226,7 @@ $('newpw').onsubmit = async e => {
 };
 $('lang').onclick = () => { lang = lang === 'ar' ? 'fr' : 'ar'; render(); };
 $('q').oninput = render;
-$('track').onsubmit = async e => { e.preventDefault(); found = $('num').value.replace(/\D/g, ''); await load(); };
+$('track').onsubmit = async e => { e.preventDefault(); found = ($('num').value.match(/\d{6}/) || [$('num').value.replace(/\D/g, '')])[0]; await load(); };
 // New reports appear without reloading the page
 setInterval(() => { if (!$('dash').hidden && !document.hidden && !document.activeElement.matches('input,select')) load(); }, 60000); $('refresh').onclick = load;
 render(); start();
