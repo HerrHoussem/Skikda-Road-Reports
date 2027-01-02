@@ -373,3 +373,28 @@
   const nav = document.querySelector('.navbar');
   if (nav) nav.appendChild(Object.assign(document.createElement('a'), { href: '#install', textContent: `📲 ${t.nav}` }));
 })();
+
+// Smaller map that does not trap page scrolling
+(() => {
+  const css = document.createElement('style');
+  css.textContent = '.map-box-large{height:min(52svh,380px)}@media(max-width:760px){.map-box-large{height:42svh}}.map-box .maplibregl-ctrl-top-left{display:none}';
+  document.head.appendChild(css);
+  const fr = document.documentElement.lang.startsWith('fr');
+  const help = fr
+    ? { Windows: 'Ctrl + molette pour zoomer', Mac: '⌘ + molette pour zoomer', Mobile: 'Utilisez deux doigts pour déplacer la carte' }
+    : { Windows: 'اضغط Ctrl مع العجلة للتكبير', Mac: 'اضغط ⌘ مع العجلة للتكبير', Mobile: 'استعمل صبعين لتحريك الخريطة' };
+  const done = new WeakSet();
+  const apply = () => {
+    const maps = [typeof pickerMap !== 'undefined' && pickerMap, typeof reportsMap !== 'undefined' && reportsMap];
+    maps.filter((map) => map && !done.has(map)).forEach((map) => {
+      done.add(map);
+      Object.entries(help).forEach(([key, value]) => { if (map._locale) map._locale[`CooperativeGesturesHandler.${key}HelpText`] = value; });
+      if (map.cooperativeGestures) map.cooperativeGestures.enable();
+      else map.scrollZoom.disable();
+      map.resize();
+    });
+  };
+  apply();
+  window.addEventListener('load', apply);
+  setTimeout(apply, 2500);
+})();
