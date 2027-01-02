@@ -6,12 +6,21 @@
 <title>لوحة الإدارة - بلاغات سكيكدة</title>
 <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#07151c;--card:#0f232d;--line:#1f3a46;--text:#e8f1f2;--muted:#9db4bc;--accent:#ffb020;--sea:#3cc6b5}
+:root{color-scheme:dark;--bg:#07151c;--card:#0f232d;--line:#1f3a46;--text:#e8f1f2;--muted:#9db4bc;--accent:#ffb020;--sea:#3cc6b5;--blue:#5b9dff}
 @media(prefers-color-scheme:light){:root{color-scheme:light;--bg:#f3f7f8;--card:#fff;--line:#cfdde2;--text:#0c2029;--muted:#4d6670;--sea:#0b7a6f}}
 *{box-sizing:border-box;margin:0;padding:0}[hidden]{display:none!important}
 body{background:var(--bg);color:var(--text);font:15px/1.7 'Readex Pro',Tahoma,sans-serif}
-main,header{max-width:1000px;margin:auto;padding:16px}
-header,.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}h1{font-size:1.2rem;margin-inline-end:auto}
+main{max-width:1000px;margin:auto;padding:16px}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;min-height:190px;padding:16px max(16px,calc(50% - 484px));background:linear-gradient(rgba(7,21,28,.2),rgba(7,21,28,.88)),url('skikda-banner.jpg') center 35%/cover;color:#fff;border-bottom:4px solid var(--accent)}
+header button{background:#07151ccc;border-color:#ffffff55;color:#fff}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}h1{font-size:1.5rem;margin-inline-end:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}.grid .box{margin:0}
+.box strong{display:block;font-size:1.9rem;color:var(--accent)}
+.row{display:grid;grid-template-columns:minmax(90px,25%) 1fr 34px;gap:8px;align-items:center;font-size:.85rem}
+.track{height:10px;display:grid;gap:2px}.track i{display:block;height:100%;background:var(--accent);border-radius:4px}.track i.done{background:var(--sea)}
+table{width:100%;border-collapse:collapse}td,th{padding:6px;border-bottom:1px solid var(--line);text-align:start}
+@media print{header,.bar,#msg{display:none!important}body{background:#fff;color:#000}.box{break-inside:avoid}*{print-color-adjust:exact}}
 button,input,select,.link{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:6px 14px}
 button,select,.link{cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
 button[aria-pressed=true],.primary{background:var(--accent);border-color:var(--accent);color:#17110a;font-weight:600}
@@ -34,9 +43,14 @@ article img{max-height:220px;max-width:100%;border-radius:8px;display:block;marg
 </form>
 <form id="newpw" class="bar" hidden><input id="np" type="password" minlength="10" required autocomplete="new-password"><button class="primary" data-t="save"></button></form>
 <section id="dash" hidden>
+  <nav class="bar" id="tabs" style="margin-bottom:12px"></nav>
+  <form id="track" class="bar box"><input id="num" inputmode="numeric" required style="flex:1;min-width:180px"><button class="primary" data-t="check"></button></form>
+  <div id="found"></div>
+  <div id="stats"></div>
+  <div id="cases" hidden>
   <div class="bar" id="filters"></div>
   <div class="bar"><input id="q" type="search"><button id="refresh" data-t="refresh"></button></div>
-  <div id="list"></div>
+  <div id="list"></div></div>
 </section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -45,6 +59,78 @@ const db = supabase.createClient('https://xhgjmqyjbtnbdxvronhs.supabase.co','sb_
 const T = {
  ar:{title:'لوحة إدارة البلاغات',in:'دخول',out:'خروج',pw:'تغيير كلمة السر',save:'حفظ',saved:'تم الحفظ',email:'البريد الإلكتروني',pass:'كلمة السر',np:'كلمة سر جديدة (10 أحرف على الأقل)',search:'ابحث برقم البلاغ أو المكان أو الوصف',refresh:'تحديث',all:'الكل',new:'جديد',inprogress:'قيد المعالجة',resolved:'تم الحل',map:'فتح الموقع على الخريطة',del:'حذف',confirm:'حذف هذا البلاغ نهائيًا؟',empty:'لا توجد بلاغات هنا.',bad:'البريد أو كلمة السر غير صحيحة.',denied:'هذا الحساب ليس حساب مدير.',err:'تعذرت العملية. تحقق من الاتصال وأعد المحاولة.',other:'FR'},
  fr:{title:'Gestion des signalements',in:'Se connecter',out:'Déconnexion',pw:'Changer le mot de passe',save:'Enregistrer',saved:'Enregistré',email:'E-mail',pass:'Mot de passe',np:'Nouveau mot de passe (10 caractères min.)',search:'Chercher par numéro, lieu ou description',refresh:'Actualiser',all:'Tous',new:'Nouveau',inprogress:'En cours',resolved:'Résolu',map:'Voir sur la carte',del:'Supprimer',confirm:'Supprimer définitivement ce signalement ?',empty:'Aucun signalement ici.',bad:'E-mail ou mot de passe incorrect.',denied:'Ce compte n’est pas administrateur.',err:'Échec. Vérifiez la connexion et réessayez.',other:'ع'}};
+Object.assign(T.ar,{stats:'الإحصائيات',cases:'البلاغات',total:'كل البلاغات',rate:'نسبة الحل',avg:'متوسط مدة الحل (يوم)',old:'مفتوحة منذ أكثر من 30 يومًا',year:'السنة',month:'الشهر',received:'المستلمة',closed:'المغلقة',types:'حسب نوع المشكلة',yearly:'الحصيلة السنوية',csv:'تنزيل Excel (CSV)',pdf:'طباعة / PDF',setup:'لحساب تواريخ الإغلاق، شغّل ملف admin-stats.sql في Supabase.'});
+Object.assign(T.fr,{stats:'Statistiques',cases:'Signalements',total:'Total',rate:'Taux de résolution',avg:'Délai moyen (jours)',old:'Ouverts depuis plus de 30 jours',year:'Année',month:'Mois',received:'Reçus',closed:'Clôturés',types:'Par type de problème',yearly:'Bilan annuel',csv:'Télécharger Excel (CSV)',pdf:'Imprimer / PDF',setup:'Pour dater les clôtures, exécutez admin-stats.sql dans Supabase.'});
+Object.assign(T.ar,{check:'تحقق من الحالة',num:'رقم البلاغ (SKK-123456)',none:'لا يوجد بلاغ بهذا الرقم.',close:'إغلاق',step1:'استلام البلاغ'});
+Object.assign(T.fr,{check:'Vérifier le statut',num:'Numéro (SKK-123456)',none:'Aucun signalement avec ce numéro.',close:'Fermer',step1:'Reçu'});
+let found = null; // digits of the tracking number being checked
+let tab = 'stats', year = new Date().getFullYear();
+const yearOf = d => d ? new Date(d).getFullYear() : null;
+const monthsIn = (key, y) => { const m = Array(12).fill(0); reports.forEach(r => { if (yearOf(r[key]) === y) m[new Date(r[key]).getMonth()]++; }); return m; };
+const box = (...kids) => { const b = el('div', null, 'box'); b.append(...kids); return b; };
+function row(label, max, values) {
+  const r = el('div', null, 'row'), track = el('div', null, 'track');
+  values.forEach(([n, cls]) => { const i = el('i', null, cls); i.style.width = n / max * 100 + '%'; track.append(i); });
+  track.style.height = values.length * 10 + 'px';
+  r.append(el('span', label), track, el('span', values.map(v => v[0]).join(' / '))); return r;
+}
+function button(label, fn) { const b = el('button', t(label)); b.onclick = fn; return b; }
+
+// The checked case, shown above both tabs with its progress
+function renderFound() {
+  $('num').placeholder = t('num');
+  if (found === null) return $('found').replaceChildren();
+  const r = reports.find(x => String(x.report_id).replace(/\D/g, '') === found);
+  const close = button('close', () => { found = null; $('num').value = ''; renderFound(); });
+  if (!r) return $('found').replaceChildren(box(el('p', t('none')), close));
+  const level = STATUSES.indexOf(r.status), steps = el('div', null, 'bar');
+  const date = d => d ? ' ' + new Date(d).toLocaleDateString('fr-DZ') : '';
+  [[t('step1'), r.created_at], [t('inprogress')], [t('resolved'), r.resolved_at]].forEach(([name, d], i) =>
+    steps.append(el('strong', (i <= level ? '✅ ' : '⚪ ') + name + date(d))));
+  $('found').replaceChildren(box(steps), card(r), close);
+}
+
+function renderStats() {
+  const done = reports.filter(r => r.status === 'resolved');
+  const days = done.filter(r => r.resolved_at && r.created_at).map(r => (new Date(r.resolved_at) - new Date(r.created_at)) / 864e5);
+  const old = reports.filter(r => r.status !== 'resolved' && r.created_at && Date.now() - new Date(r.created_at) > 30 * 864e5).length;
+  const cards = el('div', null, 'grid');
+  [['total', reports.length], ...STATUSES.map(s => [s, reports.filter(r => r.status === s).length]),
+   ['rate', reports.length ? Math.round(done.length / reports.length * 100) + '%' : '—'],
+   ['avg', days.length ? (days.reduce((a, b) => a + b) / days.length).toFixed(1) : '—'], ['old', old]]
+    .forEach(([k, v]) => cards.append(box(el('strong', v), el('span', t(k)))));
+
+  const years = [...new Set([new Date().getFullYear(), ...reports.flatMap(r => [yearOf(r.created_at), yearOf(r.resolved_at)]).filter(Boolean)])].sort((a, b) => b - a);
+  const pick = el('select'); years.forEach(y => pick.add(new Option(y, y, false, y === year)));
+  pick.onchange = () => { year = Number(pick.value); renderStats(); };
+  const tools = el('div', null, 'bar'); tools.style.marginBottom = '12px';
+  tools.append(pick, button('csv', exportCSV), button('pdf', () => window.print()));
+
+  const got = monthsIn('created_at', year), shut = monthsIn('resolved_at', year), max = Math.max(1, ...got, ...shut);
+  const name = i => new Date(year, i).toLocaleString(lang === 'ar' ? 'ar-DZ' : 'fr-DZ', { month: 'long' });
+  const monthly = box(el('h2', `${year}: ${t('received')} / ${t('closed')}`), ...got.map((n, i) => row(name(i), max, [[n, ''], [shut[i], 'done']])));
+
+  const table = el('table');
+  const line = (tag, cells) => { const tr = el('tr'); cells.forEach(c => tr.append(el(tag, c))); table.append(tr); };
+  line('th', [t('year'), t('received'), t('closed')]);
+  const sum = a => a.reduce((x, y) => x + y, 0);
+  years.forEach(y => line('td', [y, sum(monthsIn('created_at', y)), sum(monthsIn('resolved_at', y))]));
+
+  const types = {}; reports.forEach(r => types[r.issue_type] = (types[r.issue_type] || 0) + 1);
+  const byType = box(el('h2', t('types')), ...Object.entries(types).sort((a, b) => b[1] - a[1]).map(([k, n]) => row(k, reports.length, [[n, '']])));
+  $('stats').replaceChildren(tools, cards, monthly, box(el('h2', t('yearly')), table), byType);
+  if (reports.length && !('resolved_at' in reports[0])) $('stats').prepend(box(el('p', t('setup'))));
+}
+
+// Downloads every report of the chosen year; the leading quote stops Excel running visitor text as a formula
+function exportCSV() {
+  const cols = ['report_id', 'created_at', 'resolved_at', 'status', 'issue_type', 'location', 'description', 'latitude', 'longitude', 'photo_url'];
+  const cell = v => { let s = String(v ?? ''); if (/^[=+@\t\r]|^-(?!\d)/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+  const rows = reports.filter(r => yearOf(r.created_at) === year || yearOf(r.resolved_at) === year);
+  const text = '\ufeff' + [cols, ...rows.map(r => cols.map(c => r[c]))].map(r => r.map(cell).join(',')).join('\r\n');
+  const a = el('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv' })); a.download = `skikda-reports-${year}.csv`; a.click();
+}
+
 const STATUSES = ['new','inprogress','resolved'];
 const $ = id => document.getElementById(id);
 let lang = 'ar', filter = 'new', reports = [];
@@ -57,6 +143,9 @@ function render() {
   document.querySelectorAll('[data-t]').forEach(e => e.textContent = t(e.dataset.t));
   $('lang').textContent = t('other'); $('email').placeholder = t('email'); $('pass').placeholder = t('pass');
   $('np').placeholder = t('np'); $('q').placeholder = t('search'); say($('msg').dataset.k);
+  $('tabs').replaceChildren(...['stats','cases'].map(k => { const b = button(k, () => { tab = k; render(); }); b.setAttribute('aria-pressed', k === tab); return b; }));
+  renderFound();
+  $('stats').hidden = tab !== 'stats'; $('cases').hidden = tab !== 'cases'; renderStats();
   $('filters').replaceChildren(...[...STATUSES,'all'].map(s => {
     const b = el('button', `${t(s)} (${reports.filter(r => s === 'all' || r.status === s).length})`);
     b.setAttribute('aria-pressed', s === filter); b.onclick = () => { filter = s; render(); }; return b;
@@ -94,7 +183,7 @@ async function change(r, status) {
   const query = status ? table.update({ status }) : table.delete();
   const { data, error } = await query.eq('report_id', r.report_id).select();
   if (error || !data.length) { say('err'); return render(); }
-  if (status) r.status = status; else reports = reports.filter(x => x !== r);
+  if (status) Object.assign(r, data[0]); else reports = reports.filter(x => x !== r);
   say('saved'); render();
 }
 
@@ -135,7 +224,10 @@ $('newpw').onsubmit = async e => {
   say(error ? 'err' : 'saved');
 };
 $('lang').onclick = () => { lang = lang === 'ar' ? 'fr' : 'ar'; render(); };
-$('q').oninput = render; $('refresh').onclick = load;
+$('q').oninput = render;
+$('track').onsubmit = async e => { e.preventDefault(); found = $('num').value.replace(/\D/g, ''); await load(); };
+// New reports appear without reloading the page
+setInterval(() => { if (!$('dash').hidden && !document.hidden && !document.activeElement.matches('input,select')) load(); }, 60000); $('refresh').onclick = load;
 render(); start();
 </script>
 </body>
