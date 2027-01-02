@@ -35,6 +35,7 @@ header{min-height:0;align-items:center;background:#061433}
 header::before{content:'';width:180px;height:180px;border-radius:14px;background:url('skikda-Official.png') center/contain no-repeat}
 .box .bar strong{display:inline;font-size:1rem;color:var(--text)}
 @media(max-width:600px){header::before{width:100%}}
+textarea{width:100%;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:10px 0 6px;display:block}
 </style>
 </head>
 <body>
@@ -68,6 +69,9 @@ Object.assign(T.ar,{stats:'الإحصائيات',cases:'البلاغات',total:
 Object.assign(T.fr,{stats:'Statistiques',cases:'Signalements',total:'Total',rate:'Taux de résolution',avg:'Délai moyen (jours)',old:'Ouverts depuis plus de 30 jours',year:'Année',month:'Mois',received:'Reçus',closed:'Clôturés',types:'Par type de problème',yearly:'Bilan annuel',csv:'Télécharger Excel (CSV)',pdf:'Imprimer / PDF',setup:'Pour dater les clôtures, exécutez admin-stats.sql dans Supabase.'});
 Object.assign(T.ar,{check:'تحقق من الحالة',num:'رقم البلاغ (SKK-123456)',none:'لا يوجد بلاغ بهذا الرقم.',close:'إغلاق',step1:'استلام البلاغ'});
 Object.assign(T.fr,{check:'Vérifier le statut',num:'Numéro (SKK-123456)',none:'Aucun signalement avec ce numéro.',close:'Fermer',step1:'Reçu'});
+Object.assign(T.ar,{note:'رد يظهر للمواطن في صفحة التتبع',send:'حفظ الرد',nonote:'لإضافة الردود، شغّل ملف admin-reply.sql في Supabase.'});
+Object.assign(T.fr,{note:'Réponse visible par le citoyen sur la page de suivi',send:'Enregistrer la réponse',nonote:'Pour ajouter des réponses, exécutez admin-reply.sql dans Supabase.'});
+const drafts = new Map(); // unsent replies survive a refresh of the list
 let found = null; // digits of the tracking number being checked
 let tab = 'stats', year = new Date().getFullYear();
 const yearOf = d => d ? new Date(d).getFullYear() : null;
@@ -129,7 +133,7 @@ function renderStats() {
 
 // Downloads every report of the chosen year; the leading quote stops Excel running visitor text as a formula
 function exportCSV() {
-  const cols = ['report_id', 'created_at', 'resolved_at', 'status', 'issue_type', 'location', 'description', 'latitude', 'longitude', 'photo_url'];
+  const cols = ['report_id', 'created_at', 'resolved_at', 'status', 'issue_type', 'location', 'description', 'admin_note', 'latitude', 'longitude', 'photo_url'];
   const cell = v => { let s = String(v ?? ''); if (/^[=+@\t\r]|^-(?!\d)/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
   const rows = reports.filter(r => yearOf(r.created_at) === year || yearOf(r.resolved_at) === year);
   const text = '\ufeff' + [cols, ...rows.map(r => cols.map(c => r[c]))].map(r => r.map(cell).join(',')).join('\r\n');
@@ -179,7 +183,17 @@ function card(r) {
     m.href = `https://www.google.com/maps?q=${Number(r.latitude)},${Number(r.longitude)}`; bar.append(m);
   }
   const d = el('button', t('del')); d.onclick = () => confirm(t('confirm')) && change(r, null); bar.append(d);
-  a.append(bar); return a;
+  a.append(bar);
+  if (!('admin_note' in r)) { a.append(el('p', t('nonote'), 'meta')); return a; }
+  const note = el('textarea'), send = el('button', t('send'), 'primary');
+  note.rows = 2; note.maxLength = 500; note.placeholder = t('note'); note.value = drafts.get(r.report_id) ?? r.admin_note ?? '';
+  note.oninput = () => drafts.set(r.report_id, note.value);
+  send.onclick = async () => {
+    const { data, error } = await db.from('reports').update({ admin_note: note.value.trim() || null }).eq('report_id', r.report_id).select();
+    if (error || !data.length) return say('err');
+    Object.assign(r, data[0]); drafts.delete(r.report_id); say('saved'); send.textContent = '✅ ' + t('saved');
+  };
+  a.append(note, send); return a;
 }
 
 // status = null deletes. .select() reveals a change silently blocked by the database rules
@@ -232,7 +246,7 @@ $('lang').onclick = () => { lang = lang === 'ar' ? 'fr' : 'ar'; render(); };
 $('q').oninput = render;
 $('track').onsubmit = async e => { e.preventDefault(); found = ($('num').value.match(/\d{6}/) || [$('num').value.replace(/\D/g, '')])[0]; await load(); };
 // New reports appear without reloading the page
-setInterval(() => { if (!$('dash').hidden && !document.hidden && !document.activeElement.matches('input,select')) load(); }, 60000); $('refresh').onclick = load;
+setInterval(() => { if (!$('dash').hidden && !document.hidden && !document.activeElement.matches('input,select,textarea')) load(); }, 60000); $('refresh').onclick = load;
 render(); start();
 </script>
 </body>
