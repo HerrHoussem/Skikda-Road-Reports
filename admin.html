@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>لوحة الإدارة - بلاغات سكيكدة</title>
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#07151c;--card:#0f232d;--line:#1f3a46;--text:#e8f1f2;--muted:#9db4bc;--accent:#ffb020;--sea:#3cc6b5}
+@media(prefers-color-scheme:light){:root{color-scheme:light;--bg:#f3f7f8;--card:#fff;--line:#cfdde2;--text:#0c2029;--muted:#4d6670;--sea:#0b7a6f}}
+*{box-sizing:border-box;margin:0;padding:0}[hidden]{display:none!important}
+body{background:var(--bg);color:var(--text);font:15px/1.7 'Readex Pro',Tahoma,sans-serif}
+main,header{max-width:1000px;margin:auto;padding:16px}
+header,.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}h1{font-size:1.2rem;margin-inline-end:auto}
+button,input,select,.link{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:6px 14px}
+button,select,.link{cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+button[aria-pressed=true],.primary{background:var(--accent);border-color:var(--accent);color:#17110a;font-weight:600}
+#login{max-width:380px;display:grid;gap:10px;margin-top:8vh}
+#q{flex:1;min-width:200px}.bar{margin-bottom:12px}
+article{background:var(--card);border:1px solid var(--line);border-inline-start:5px solid var(--accent);border-radius:12px;padding:16px;margin-bottom:12px;overflow-wrap:anywhere}
+article.inprogress{border-inline-start-color:#5b9dff}article.resolved{border-inline-start-color:var(--sea)}
+article img{max-height:220px;max-width:100%;border-radius:8px;display:block;margin:8px 0}
+.meta{color:var(--muted);font-size:.85rem}#msg{min-height:1.7em;font-weight:600}
+</style>
+</head>
+<body>
+<header><h1 data-t="title"></h1><button id="lang"></button><button id="pw" data-t="pw" hidden></button><button id="out" data-t="out" hidden></button></header>
+<main>
+<p id="msg" role="status"></p>
+<form id="login" hidden>
+  <input id="email" type="email" autocomplete="username" required dir="ltr">
+  <input id="pass" type="password" autocomplete="current-password" required dir="ltr">
+  <button class="primary" data-t="in"></button>
+</form>
+<form id="newpw" class="bar" hidden><input id="np" type="password" minlength="10" required autocomplete="new-password"><button class="primary" data-t="save"></button></form>
+<section id="dash" hidden>
+  <div class="bar" id="filters"></div>
+  <div class="bar"><input id="q" type="search"><button id="refresh" data-t="refresh"></button></div>
+  <div id="list"></div>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const db = supabase.createClient('https://xhgjmqyjbtnbdxvronhs.supabase.co','sb_publishable_QBNv1eSIBsuzfu5j_eaRVA_UC3vF6KH');
+const T = {
+ ar:{title:'لوحة إدارة البلاغات',in:'دخول',out:'خروج',pw:'تغيير كلمة السر',save:'حفظ',saved:'تم الحفظ',email:'البريد الإلكتروني',pass:'كلمة السر',np:'كلمة سر جديدة (10 أحرف على الأقل)',search:'ابحث برقم البلاغ أو المكان أو الوصف',refresh:'تحديث',all:'الكل',new:'جديد',inprogress:'قيد المعالجة',resolved:'تم الحل',map:'فتح الموقع على الخريطة',del:'حذف',confirm:'حذف هذا البلاغ نهائيًا؟',empty:'لا توجد بلاغات هنا.',bad:'البريد أو كلمة السر غير صحيحة.',denied:'هذا الحساب ليس حساب مدير.',err:'تعذرت العملية. تحقق من الاتصال وأعد المحاولة.',other:'FR'},
+ fr:{title:'Gestion des signalements',in:'Se connecter',out:'Déconnexion',pw:'Changer le mot de passe',save:'Enregistrer',saved:'Enregistré',email:'E-mail',pass:'Mot de passe',np:'Nouveau mot de passe (10 caractères min.)',search:'Chercher par numéro, lieu ou description',refresh:'Actualiser',all:'Tous',new:'Nouveau',inprogress:'En cours',resolved:'Résolu',map:'Voir sur la carte',del:'Supprimer',confirm:'Supprimer définitivement ce signalement ?',empty:'Aucun signalement ici.',bad:'E-mail ou mot de passe incorrect.',denied:'Ce compte n’est pas administrateur.',err:'Échec. Vérifiez la connexion et réessayez.',other:'ع'}};
+const STATUSES = ['new','inprogress','resolved'];
+const $ = id => document.getElementById(id);
+let lang = 'ar', filter = 'new', reports = [];
+const t = k => T[lang][k];
+const say = k => { $('msg').dataset.k = k || ''; $('msg').textContent = k ? t(k) : ''; };
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
+
+function render() {
+  document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  document.querySelectorAll('[data-t]').forEach(e => e.textContent = t(e.dataset.t));
+  $('lang').textContent = t('other'); $('email').placeholder = t('email'); $('pass').placeholder = t('pass');
+  $('np').placeholder = t('np'); $('q').placeholder = t('search'); say($('msg').dataset.k);
+  $('filters').replaceChildren(...[...STATUSES,'all'].map(s => {
+    const b = el('button', `${t(s)} (${reports.filter(r => s === 'all' || r.status === s).length})`);
+    b.setAttribute('aria-pressed', s === filter); b.onclick = () => { filter = s; render(); }; return b;
+  }));
+  const q = $('q').value.trim().toLowerCase();
+  const shown = reports.filter(r => (filter === 'all' || r.status === filter) &&
+    [r.report_id, r.issue_type, r.location, r.description].join(' ').toLowerCase().includes(q));
+  $('list').replaceChildren(...(shown.length ? shown.map(card) : [el('p', t('empty'), 'meta')]));
+}
+
+// Visitor text is only ever set with textContent, never as HTML
+function card(r) {
+  const a = el('article', null, r.status);
+  const date = r.created_at ? new Date(r.created_at).toLocaleString(lang === 'ar' ? 'ar-DZ' : 'fr-DZ') : '';
+  a.append(el('h2', r.issue_type), el('p', `${r.report_id}  ${date}`, 'meta'), el('p', r.location), el('p', r.description));
+  if (/^https:\/\//i.test(r.photo_url || '')) {
+    const link = el('a'), img = el('img'); img.src = link.href = r.photo_url; img.alt = ''; img.loading = 'lazy';
+    link.target = '_blank'; link.rel = 'noopener noreferrer'; link.append(img); a.append(link);
+  }
+  const bar = el('div', null, 'bar'), sel = el('select');
+  STATUSES.forEach(s => sel.add(new Option(t(s), s, false, s === r.status)));
+  sel.onchange = () => change(r, sel.value);
+  bar.append(sel);
+  if (r.latitude != null && r.longitude != null) {
+    const m = el('a', t('map'), 'link'); m.target = '_blank'; m.rel = 'noopener';
+    m.href = `https://www.google.com/maps?q=${Number(r.latitude)},${Number(r.longitude)}`; bar.append(m);
+  }
+  const d = el('button', t('del')); d.onclick = () => confirm(t('confirm')) && change(r, null); bar.append(d);
+  a.append(bar); return a;
+}
+
+// status = null deletes. .select() reveals a change silently blocked by the database rules
+async function change(r, status) {
+  const table = db.from('reports');
+  const query = status ? table.update({ status }) : table.delete();
+  const { data, error } = await query.eq('report_id', r.report_id).select();
+  if (error || !data.length) { say('err'); return render(); }
+  if (status) r.status = status; else reports = reports.filter(x => x !== r);
+  say('saved'); render();
+}
+
+async function load() {
+  const all = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await db.from('reports').select('*').order('created_at', { ascending: false }).order('report_id').range(from, from + 999);
+    if (error) return say('err');
+    all.push(...data); if (data.length < 1000) break;
+  }
+  reports = all; say(''); render();
+}
+
+async function start() {
+  const { data: { session } } = await db.auth.getSession();
+  let admin = false;
+  if (session) {
+    const { data, error } = await db.rpc('is_admin');
+    admin = data === true;
+    if (!admin) { say(error ? 'err' : 'denied'); if (!error) await db.auth.signOut(); }
+  }
+  $('login').hidden = admin; $('dash').hidden = $('out').hidden = $('pw').hidden = !admin;
+  if (admin) await load(); else { reports = []; render(); }
+}
+
+$('login').onsubmit = async e => {
+  e.preventDefault(); say('');
+  const { error } = await db.auth.signInWithPassword({ email: $('email').value.trim(), password: $('pass').value });
+  if (error) return say(error.status === 400 ? 'bad' : 'err');
+  $('pass').value = ''; start();
+};
+$('out').onclick = async () => { await db.auth.signOut(); $('newpw').hidden = true; say(''); start(); };
+$('pw').onclick = () => $('newpw').hidden = !$('newpw').hidden;
+$('newpw').onsubmit = async e => {
+  e.preventDefault();
+  const { error } = await db.auth.updateUser({ password: $('np').value });
+  if (!error) { $('np').value = ''; $('newpw').hidden = true; }
+  say(error ? 'err' : 'saved');
+};
+$('lang').onclick = () => { lang = lang === 'ar' ? 'fr' : 'ar'; render(); };
+$('q').oninput = render; $('refresh').onclick = load;
+render(); start();
+</script>
+</body>
+</html>
