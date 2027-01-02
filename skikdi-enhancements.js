@@ -449,3 +449,18 @@
   new MutationObserver(show).observe(result, { childList: true });
   show();
 })();
+
+// Install button in the top bar, for visitors who have not installed the app
+(() => {
+  const header = document.querySelector('.header-content');
+  if (!header || !document.getElementById('install')) return;
+  const fr = document.documentElement.lang.startsWith('fr');
+  const css = document.createElement('style');
+  css.textContent = '.install-top{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:10px;background:var(--sea);color:#04211d;font-weight:700;animation:install-pulse 2s ease-out 4}@keyframes install-pulse{0%{box-shadow:0 0 0 0 var(--sea)}100%{box-shadow:0 0 0 12px transparent}}@media(max-width:768px){.install-top{order:9;width:100%}}@media(prefers-reduced-motion:reduce){.install-top{animation:none}}';
+  document.head.appendChild(css);
+  const link = document.createElement('a');
+  link.href = '#install';
+  link.className = 'install-top';
+  link.textContent = fr ? '📲 Installez l’appli sur votre téléphone' : '📲 ثبّت التطبيق في هاتفك';
+  header.append(link);
+})();
