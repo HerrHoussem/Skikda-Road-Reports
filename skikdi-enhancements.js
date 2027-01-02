@@ -398,3 +398,33 @@
   window.addEventListener('load', apply);
   setTimeout(apply, 2500);
 })();
+
+// Report guard: Skikda only, hidden spam trap, one report per minute
+(() => {
+  const form = document.getElementById('reportForm');
+  if (!form) return;
+  const message = document.getElementById('formMessage');
+  const fr = document.documentElement.lang.startsWith('fr');
+  const trap = document.createElement('input');
+  trap.name = 'website'; trap.tabIndex = -1; trap.autocomplete = 'off';
+  trap.setAttribute('aria-hidden', 'true');
+  trap.style.cssText = 'position:absolute;width:1px;height:1px;min-height:0;padding:0;opacity:0;pointer-events:none';
+  form.append(trap);
+  const lastSent = () => { try { return Number(localStorage.getItem('skikda-last-report')) || 0; } catch { return 0; } };
+  // "capture" on window runs before the page's own submit handler
+  window.addEventListener('submit', (event) => {
+    if (event.target !== form) return;
+    const lat = document.getElementById('latitude').value, lng = document.getElementById('longitude').value;
+    let text = '';
+    if (lat && lng && !(lat >= 36.5 && lat <= 37.15 && lng >= 6.15 && lng <= 7.6)) {
+      text = fr ? 'Ce point est hors de la wilaya de Skikda. Choisissez un autre point sur la carte.' : 'هذا الموقع خارج ولاية سكيكدة. اختر نقطة أخرى على الخريطة.';
+    } else if (Date.now() - lastSent() < 60000) {
+      text = fr ? 'Veuillez patienter une minute avant un nouveau signalement.' : 'انتظر دقيقة قبل إرسال بلاغ جديد.';
+    } else if (!trap.value) return;
+    event.preventDefault(); event.stopImmediatePropagation();
+    message.textContent = text; message.className = 'form-message error';
+  }, true);
+  new MutationObserver(() => {
+    if (message.classList.contains('success')) try { localStorage.setItem('skikda-last-report', Date.now()); } catch {}
+  }).observe(message, { attributes: true });
+})();
