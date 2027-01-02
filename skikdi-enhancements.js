@@ -464,3 +464,82 @@
   link.textContent = fr ? '📲 Installez l’appli sur votre téléphone' : '📲 ثبّت التطبيق في هاتفك';
   header.append(link);
 })();
+
+// Shrink photos in the browser before upload (longest side 1600px, JPEG)
+(() => {
+  const input = document.getElementById('photo');
+  const submit = document.getElementById('submitBtn');
+  if (!input || !window.createImageBitmap || !window.DataTransfer) return;
+  let ready = false;
+  window.addEventListener('change', async (event) => {
+    if (event.target !== input) return;
+    if (ready) { ready = false; return; }
+    const file = input.files[0];
+    if (!file || !file.type.startsWith('image/')) return;
+    event.stopImmediatePropagation(); // the page's own checks run on the smaller file
+    if (submit) submit.disabled = true;
+    try {
+      const image = await createImageBitmap(file);
+      const scale = Math.min(1, 1600 / Math.max(image.width, image.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(image.width * scale); canvas.height = Math.round(image.height * scale);
+      const draw = canvas.getContext('2d');
+      draw.fillStyle = '#fff'; draw.fillRect(0, 0, canvas.width, canvas.height);
+      draw.drawImage(image, 0, 0, canvas.width, canvas.height);
+      const blob = await new Promise((done) => canvas.toBlob(done, 'image/jpeg', 0.8));
+      if (blob && blob.size < file.size && input.files[0] === file) {
+        const list = new DataTransfer();
+        list.items.add(new File([blob], 'photo.jpg', { type: 'image/jpeg' }));
+        input.files = list.files;
+      }
+    } catch { /* unreadable format: keep the original */ }
+    if (submit) submit.disabled = false;
+    ready = true;
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+  }, true);
+})();
+
+// Privacy notice under the report form
+(() => {
+  const form = document.getElementById('reportForm');
+  if (!form) return;
+  const fr = document.documentElement.lang.startsWith('fr');
+  const t = fr ? {
+    warn: '⚠️ Les signalements et les photos sont visibles par tous. N’indiquez ni votre nom ni votre numéro, et évitez les visages et les plaques d’immatriculation.',
+    title: 'Confidentialité', collect: 'Nous enregistrons le type de problème, le lieu, le point sur la carte, la description, la photo et la date. Ils sont conservés chez Supabase ; la carte est fournie par MapTiler. Les messages à l’assistant peuvent être traités par un service d’IA.',
+    remove: 'Pour faire retirer un signalement ou une photo, envoyez son numéro de suivi à '
+  } : {
+    warn: '⚠️ البلاغات والصور يمكن أن يراها الجميع. لا تكتب اسمك أو رقم هاتفك، ولا تصوّر الوجوه أو لوحات السيارات.',
+    title: 'الخصوصية', collect: 'نسجّل نوع المشكلة والمكان ونقطة الخريطة والوصف والصورة والتاريخ. تُحفظ لدى Supabase، والخريطة من MapTiler. قد تُعالج رسائل المساعد بواسطة خدمة ذكاء اصطناعي.',
+    remove: 'لطلب حذف بلاغ أو صورة، أرسل رقم التتبع إلى '
+  };
+  const note = document.createElement('div');
+  note.style.cssText = 'margin-top:14px;font-size:.85rem;color:var(--muted);display:grid;gap:8px';
+  const warn = document.createElement('p'), more = document.createElement('details'), title = document.createElement('summary');
+  const collect = document.createElement('p'), remove = document.createElement('p'), mail = document.createElement('a');
+  warn.textContent = t.warn; title.textContent = t.title; title.style.cursor = 'pointer';
+  collect.textContent = t.collect; remove.textContent = t.remove;
+  mail.href = 'mailto:lavilledeskikda@gmail.com'; mail.textContent = 'lavilledeskikda@gmail.com'; mail.style.textDecoration = 'underline';
+  remove.append(mail); more.append(title, collect, remove); note.append(warn, more);
+  (document.getElementById('submitBtn') || form.lastElementChild).before(note);
+})();
+
+// Map popups: small photo, and move the map so the whole popup is visible
+(() => {
+  const container = document.getElementById('reportsMapContainer');
+  if (!container) return;
+  const css = document.createElement('style');
+  css.textContent = '#reportsMapContainer .maplibregl-popup-content img{width:160px!important;height:100px!important;object-fit:contain}';
+  document.head.appendChild(css);
+  container.addEventListener('click', (event) => {
+    if (!event.target.closest('.maplibregl-marker')) return;
+    setTimeout(() => {
+      const popup = container.querySelector('.maplibregl-popup');
+      if (!popup || typeof reportsMap === 'undefined') return;
+      const box = popup.getBoundingClientRect(), area = container.getBoundingClientRect();
+      const shift = (start, end, min, max) => start < min + 8 ? start - min - 8 : end > max - 8 ? end - max + 8 : 0;
+      const x = shift(box.left, box.right, area.left, area.right), y = shift(box.top, box.bottom, area.top, area.bottom);
+      if (x || y) reportsMap.panBy([x, y]);
+    }, 300);
+  });
+})();
